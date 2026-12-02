@@ -26,9 +26,9 @@ internal static class TerritoryCapture
   var p=Node(projection);foreach(var b in (p?["battles"]?["items"] as JsonArray)??new JsonArray())if(b is JsonObject o)Status(o);
   foreach(var b in (p?["results"]?["items"] as JsonArray)??new JsonArray())if(b is JsonObject o)Status(o,true);
  }
- internal static void Stats(GetMapStatsRequest? request,object projection)
+ internal static void Stats(string? key,object projection)
  {
-  string key=Key(request?.TerritoryMapId);if(key.Length==0||!Runs.TryGetValue(key,out var run))return;
+  if(string.IsNullOrEmpty(key)||!Runs.TryGetValue(key,out var run))return;
   var p=Node(projection);run["stats"]=Copy(p?["stats"]);run["phases"]=Copy(p?["phases"]);run["statsObservedAt"]=DateTime.UtcNow.ToString("O");run["statsRound"]=Copy(run["currentRound"]);run["statsFinal"]=run["ended"]?.GetValue<bool>()??false;
  }
  internal static object View()=>new {available=roster!=null,observedAt=LatestTime(),rosterObservedAt=rosterAt,members=Copy(roster),runs=Runs.Values.Select(r=>Copy(r)).ToArray()};

@@ -71,6 +71,7 @@ Thumbs.db
 Desktop.ini
 
 # Inspector builds; generated game interop/DLLs are never part of the repository
+/inspector/Directory.Build.props
 /inspector/bin/
 /inspector/obj/
 

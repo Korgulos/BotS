@@ -15,6 +15,18 @@ interop-a i prilagođavanje izvornog koda promenjenim tipovima igre.
 dotnet build inspector/Inspector.csproj -c Release "-p:GameBep=/path/to/SWGoH/BepInEx"
 ```
 
+For VS Code, open `BotS.sln` with C# Dev Kit and set the game path in a local
+`inspector/Directory.Build.props`. MSBuild reads this file for both editor
+diagnostics and terminal builds:
+
+```xml
+<Project>
+  <PropertyGroup>
+    <GameBep Condition="'$(GameBep)' == ''">/path/to/SWGoH/BepInEx</GameBep>
+  </PropertyGroup>
+</Project>
+```
+
 Rezultat: `inspector/bin/Release/net6.0/SWGoH.ExternalInspector.dll`.
 Instalira se u `BepInEx/plugins/SWGoH.ExternalInspector/` pored igre.
 BepInEx, Unity, EA i generisane DLL biblioteke nisu deo repozitorijuma.

@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Diagnostics;
 
 namespace SwgohInspector;
-[BepInPlugin("local.swgoh.external-inspector", "SWGoH External Inspector", "0.32.0")]
+[BepInPlugin("local.swgoh.external-inspector", "SWGoH External Inspector", "0.32.1")]
 public class Plugin : BasePlugin
 {
     internal static readonly ConcurrentQueue<Job> Jobs = new();

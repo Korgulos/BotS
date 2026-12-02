@@ -53,6 +53,7 @@ internal sealed class HttpMonitor
                 service=e.Service, operation=e.Operation, operationSource=e.OperationSource,
                 requestBytes=e.RequestBytes, responseBytes=e.ResponseBytes, requestFormat=e.RequestFormat, responseFormat=e.ResponseFormat,
                 requestContentType=e.RequestContentType, responseContentType=e.ResponseContentType,
+                requestParameters=e.MapStatsRequest,
                 schema=RpcSchemaCatalog.TypeNames(e.Service,e.Operation),
                 ping=e.Ping==null?null:new { requestType=e.Ping.RequestType,responseType=e.Ping.ResponseType,systemTime=e.Ping.SystemTime,valueSource=e.Ping.ValueSource },
                 rpcCode=e.RpcCode, findPlayerAvailable=e.FindPlayer!=null, guildDonationsAvailable=e.GuildDonations!=null,
@@ -261,22 +262,22 @@ internal sealed class HttpMonitor
             if(e.Operation=="BattleStart")
             {
                 var call=rpc.TryCast<Rpc.RPC<Protos.BattleStartResponse>>();
-                var request=ReadBattleRequest<Protos.BattleStartRequest>(call?._serializedPayload);
+                var request=ReadRpcRequest<Protos.BattleStartRequest>(call?._serializedPayload);
                 e.Battle=BattleReader.Start(request,call?.result);
             }
             else if(e.Operation=="BattleFinish")
             {
                 var call=rpc.TryCast<Rpc.RPC<Protos.BattleFinishResponse>>();
-                var request=ReadBattleRequest<Protos.BattleFinishRequest>(call?._serializedPayload);
+                var request=ReadRpcRequest<Protos.BattleFinishRequest>(call?._serializedPayload);
                 e.Battle=BattleReader.Finish(request,call?.result);
             }
         }
         catch(Exception error){e.Battle=new {kind="battle",error=error.GetType().Name};}
     }
-    private static T? ReadBattleRequest<T>(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>? payload)
+    private static T? ReadRpcRequest<T>(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>? payload, int maxBytes=4*1024*1024)
         where T : Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase
     {
-        if(payload==null||payload.Length==0||payload.Length>4*1024*1024)return null;
+        if(payload==null||payload.Length==0||payload.Length>maxBytes)return null;
         var stream=new Il2CppSystem.IO.MemoryStream(payload);
         try
         {
@@ -327,13 +328,44 @@ internal sealed class HttpMonitor
     }
     private static void ReadTerritory(Entry e,Rpc.RPCBase rpc)
     {
-        if(e.Service!="TerritoryRpc"||e.Territory!=null||!rpc._IsDone_k__BackingField)return;
+        if(e.Service!="TerritoryRpc"||e.Territory!=null)return;
         try
         {
             if(e.Operation=="GetTerritoryMapStatuses")
-            {var result=rpc.TryCast<Rpc.RPC<Protos.GetTerritoryMapStatusesResponse>>()?.result;if(result!=null){e.Territory=TerritoryReader.Statuses(result);TerritoryCapture.Statuses(e.Territory);}}
+            {
+                if(!rpc._IsDone_k__BackingField)return;
+                var statuses=rpc.TryCast<Rpc.RPC<Protos.GetTerritoryMapStatusesResponse>>()?.result;
+                if(statuses==null)return;
+                e.Territory=TerritoryReader.Statuses(statuses);
+                TerritoryCapture.Statuses(e.Territory);
+            }
             else if(e.Operation=="GetMapStats")
-            {var call=rpc.TryCast<Rpc.RPC<Protos.GetMapStatsResponse>>();var result=call?.result;if(result!=null){e.Territory=TerritoryReader.MapStats(result);TerritoryCapture.Stats(call?._succeededCallback?.Target?.TryCast<TerritoryService.__c__DisplayClass27_0>()?.request,e.Territory);}}
+            {
+                var call=rpc.TryCast<Rpc.RPC<Protos.GetMapStatsResponse>>();
+                if(call==null)return;
+                if(e.MapStatsRequest==null)
+                {
+                    Protos.GetMapStatsRequest? request=null;
+                    try { request=ReadRpcRequest<Protos.GetMapStatsRequest>(call._serializedPayload,16384); }
+                    catch { /* The typed callback remains available on some builds. */ }
+                    if(string.IsNullOrEmpty(request?.TerritoryMapId))
+                    {
+                        try { request=call._succeededCallback?.Target?.TryCast<TerritoryService.__c__DisplayClass27_0>()?.request??request; }
+                        catch { /* An unavailable request must not hide a decoded response. */ }
+                    }
+                    if(request!=null)
+                    {
+                        string battleKey=TerritoryCapture.Key(request.TerritoryMapId);
+                        e.MapStatsRequest=TerritoryReader.MapStatsParameters(request,battleKey);
+                        e.TerritoryBattleKey=battleKey;
+                    }
+                }
+                if(rpc._IsDone_k__BackingField&&call.result is {} result)
+                {
+                    e.Territory=TerritoryReader.MapStats(result);
+                    TerritoryCapture.Stats(e.TerritoryBattleKey,e.Territory);
+                }
+            }
         }
         catch(Exception error){e.Territory=new {kind="territory",available=false,error=error.GetType().Name};}
     }
@@ -449,6 +481,8 @@ internal sealed class HttpMonitor
         internal object? FindPlayer;
         internal object? GuildDonations;
         internal object? GuildData,GuildLeaderboard,Shipments,InboxUpdate,ChannelEvents,InboxList,Battle,Energy,Territory;
+        internal object? MapStatsRequest;
+        internal string? TerritoryBattleKey;
         internal string? RpcCode;
         internal DateTime? CompletedAt;
         internal DateTime FirstSeen=DateTime.UtcNow,LastSeen=DateTime.UtcNow;

@@ -84,3 +84,58 @@ def test_inspector_and_cloud_urls(tmp_path):
     for bad in ['http://example.com','https://user:password@example.com','https://example.com?token=secret']:
         with pytest.raises(ValueError):validate_cloud_url(bad)
     assert validate_cloud_url('https://test.onrender.com/')=='https://test.onrender.com'
+
+
+def test_rpc_history_retains_map_request_and_response_after_upload(tmp_path):
+    battle_key = "a" * 32
+    latest = False
+
+    def local(request):
+        if request.url.path == "/api/http":
+            return httpx.Response(200, json={"requests": [
+                {"id": 1, "state": "Finished", "service": "AuthRpc", "operation": "DoAuthNucleus"},
+                {"id": 2, "state": "Finished", "service": "OtherRpc", "operation": "ReadState"},
+                {"id": 3, "state": "Finished", "service": "TerritoryRpc", "operation": "GetMapStats",
+                 "firstSeen": "2026-11-24T17:00:00Z", "detailsAvailable": latest,
+                 "requestParameters": {"battleKey": battle_key, "eventType": 9, "authId": "PRIVATE"}},
+            ]})
+        if request.url.path == "/api/http-detail":
+            return httpx.Response(200, json={"ready": True, "details": {
+                "stats": {"count": 172}, "authId": "PRIVATE", "refreshToken": "PRIVATE",
+            }})
+        return httpx.Response(404)
+
+    def upload(request):
+        events = json.loads(request.content)["events"]
+        assert b"PRIVATE" not in request.content
+        assert {event["operation"] for event in events} == {"GetMapStats"}
+        assert events[-1]["metadata"]["request"] == {"battleKey": battle_key, "eventType": 9}
+        return httpx.Response(200, json={"acknowledged": [
+            dict(event_key=event["event_key"], revision=event["revision"], state="inserted")
+            for event in events
+        ]})
+
+    path = tmp_path / "queue.sqlite3"
+    queue = Outbox(path)
+    with httpx.Client(transport=httpx.MockTransport(local)) as client:
+        collect(client, "http://127.0.0.1:18181", "key", "test-session", queue)
+        latest = True
+        collect(client, "http://127.0.0.1:18181", "key", "test-session", queue)
+    with httpx.Client(transport=httpx.MockTransport(upload)) as client:
+        assert queue.flush(client, "https://cloud.invalid", "token") == 2
+    queue.close()
+
+    queue = Outbox(path)
+    assert queue.conn.execute("SELECT count(*) FROM outbox").fetchone()[0] == 0
+    records = queue.conn.execute("""
+        SELECT operation, request_json, response_json FROM rpc_history ORDER BY request_id
+    """).fetchall()
+    assert records[0] == ("ReadState", None, None)
+    assert records[1][0] == "GetMapStats"
+    assert json.loads(records[1][1]) == {"battleKey": battle_key, "eventType": 9}
+    assert json.loads(records[1][2]) == {"stats": {"count": 172}}
+    assert queue.conn.execute(
+        "SELECT observed_at FROM rpc_history WHERE json_extract(request_json, '$.battleKey') = ?",
+        (battle_key,),
+    ).fetchone() == ("2026-11-24T17:00:00Z",)
+    queue.close()

@@ -50,6 +50,11 @@ internal static class TerritoryReader
   return new {kind="territoryStats",available=true,stats=c.Stats(response._currentStat?.Count??0,i=>response._currentStat![i]),
    phases=c.Rows(phases?.Count??0,i=>phases![i],p=>new {missions=p.AvailableMissionCount,waves=p.AvailableCombatWaves,covert=p._covertMissionIds?.Count??0},20),remainingBudget=c.Remaining};
  }
+ internal static object MapStatsParameters(GetMapStatsRequest request,string battleKey)
+ {
+  string statId=Code(request.MapStatId);
+  return new {battleKey,eventType=(int)request.EventType,statId=statId=="[unavailable]"?null:statId};
+ }
  private static string Num(long value)=>value.ToString(CultureInfo.InvariantCulture);
  private static string Text(string? value){string clean=new((value??"").Where(c=>!char.IsControl(c)).ToArray());return clean.Length>120?clean[..120]:clean;}
  private static string Code(string? value)=>string.IsNullOrEmpty(value)?"":System.Text.RegularExpressions.Regex.IsMatch(value,@"^[A-Za-z0-9_:./-]{1,160}$")?value:"[unavailable]";

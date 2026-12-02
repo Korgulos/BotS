@@ -5,12 +5,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import time
 from urllib.parse import urlparse
 
 import httpx
 from .models import OPERATIONS, SECRET_KEYS, check_tree
+
+RPC_NAME = re.compile(r"[A-Za-z0-9_]{1,80}")
+STAT_NAME = re.compile(r"[A-Za-z0-9_:./-]{1,160}")
+ARCHIVE_SECRET_KEYS = {"authid", "credentials", "requestbase64", "responsebase64", "bodybase64"}
 
 
 def utc():
@@ -23,9 +28,9 @@ def canonical(value):
 
 def sanitize(value):
     if isinstance(value, dict):
-        import re
         return {k: sanitize(v) for k,v in value.items() if re.sub(r"[^a-z0-9]", "", k.lower()) not in SECRET_KEYS
-                and not re.sub(r"[^a-z0-9]", "", k.lower()).endswith("token")}
+                and re.sub(r"[^a-z0-9]", "", k.lower()) not in ARCHIVE_SECRET_KEYS
+                and not re.sub(r"[^a-z0-9]", "", k.lower()).endswith(("token", "cookie"))}
     if isinstance(value, list):
         return [sanitize(v) for v in value]
     return value
@@ -53,7 +58,32 @@ class Outbox:
             id INTEGER PRIMARY KEY, body TEXT NOT NULL, reason TEXT NOT NULL, retained_at TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS outbox (
             id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL);
+          CREATE TABLE IF NOT EXISTS rpc_history (
+            session TEXT NOT NULL, request_id INTEGER NOT NULL, observed_at TEXT NOT NULL,
+            service TEXT NOT NULL, operation TEXT NOT NULL, metadata_json TEXT NOT NULL,
+            request_json TEXT, response_json TEXT, PRIMARY KEY(session, request_id));
+          CREATE INDEX IF NOT EXISTS rpc_history_operation_time
+            ON rpc_history(service, operation, observed_at);
         ''')
+
+    def archive_rpc(self, session, request_id, service, operation, metadata, request, response, observed_at):
+        safe_metadata = canonical(sanitize(metadata))
+        safe_projections = []
+        for projection in (request, response):
+            value = sanitize(projection)
+            check_tree(value, budget=[120000])
+            safe_projections.append(canonical(value) if value is not None else None)
+        with self.conn:
+            self.conn.execute("""
+                INSERT INTO rpc_history VALUES (?,?,?,?,?,?,?,?)
+                ON CONFLICT(session, request_id) DO UPDATE SET
+                    metadata_json = excluded.metadata_json,
+                    request_json = coalesce(excluded.request_json, rpc_history.request_json),
+                    response_json = coalesce(excluded.response_json, rpc_history.response_json)
+                WHERE rpc_history.metadata_json <> excluded.metadata_json
+                    OR (excluded.request_json IS NOT NULL AND rpc_history.request_json IS NOT excluded.request_json)
+                    OR (excluded.response_json IS NOT NULL AND rpc_history.response_json IS NOT excluded.response_json)
+                """, (session, request_id, observed_at or utc(), service, operation, safe_metadata, *safe_projections))
 
     def record(self, session, name, service, operation, metadata, payload, topic=None, observed_at=None):
         payload = sanitize(payload); metadata = sanitize(metadata)
@@ -145,24 +175,55 @@ def collect(local, base, key, session, outbox):
             raise RuntimeError("Inspector data unavailable")
         return data
     monitor = get("/api/http?enabled=1")
+    observations = []
     for row in monitor.get("requests", [])[:200]:
         service, operation = row.get("service"),row.get("operation")
-        if operation not in OPERATIONS.get(service,set()) or service == "Inspector":
+        identifier = row.get("id")
+        if (type(identifier) is not int or identifier < 0
+                or not isinstance(service, str) or not RPC_NAME.fullmatch(service)
+                or not isinstance(operation, str) or not RPC_NAME.fullmatch(operation)
+                or service.endswith(("AuthRpc", "LoginRpc")) or service == "Inspector"):
             continue
         if row.get("state") not in {"Finished","Error","Aborted","ConnectionTimedOut","TimedOut"}:
             continue
         metadata = {k:row.get(k) for k in ("method","state","status","requestBytes","responseBytes","requestContentType","responseContentType","rpcCode")}
         # Ping's decoded result is inline in the monitor, unlike larger RPC details.
         payload = row.get("ping") if service == "PlayerRpc" and operation == "Ping" and isinstance(row.get("ping"), dict) else None
-        if row.get("detailsAvailable"):
-            identifier = row.get("id")
-            if type(identifier) is not int or identifier < 0:
-                continue
-            decoded = get("/api/http-detail?id="+str(identifier))
-            if decoded.get("ready"):
-                payload = decoded.get("details")
+        upload = operation in OPERATIONS.get(service, set())
+        request = None
+        if upload and row.get("detailsAvailable"):
+            try:
+                decoded = get("/api/http-detail?id="+str(identifier))
+            except (httpx.HTTPError, RuntimeError):
+                # The entry can be evicted between the list and detail reads.
+                decoded = {}
+            if decoded.get("ready") and isinstance(decoded.get("details"), dict):
+                payload = decoded["details"]
+                request = payload.get("request")
+        if service == "TerritoryRpc" and operation == "GetMapStats":
+            params = row.get("requestParameters")
+            if isinstance(params, dict):
+                battle_key = params.get("battleKey")
+                event_type = params.get("eventType")
+                stat_id = params.get("statId")
+                request = {}
+                if isinstance(battle_key, str) and re.fullmatch(r"[0-9a-f]{32}", battle_key):
+                    request["battleKey"] = battle_key
+                if type(event_type) is int and 0 <= event_type <= 2**31 - 1:
+                    request["eventType"] = event_type
+                if isinstance(stat_id, str) and STAT_NAME.fullmatch(stat_id):
+                    request["statId"] = stat_id
+                if request:
+                    metadata["request"] = request
+                else:
+                    request = None
+        outbox.archive_rpc(session, identifier, service, operation, metadata, request, payload, row.get("firstSeen"))
+        if not upload:
+            continue
         topic = "guild" if service == "GuildRpc" and operation == "GetGuild" else None
-        outbox.record(session,"rpc:"+str(row["id"]),service,operation,metadata,payload,topic,row.get("firstSeen"))
+        observations.append((session, "rpc:"+str(identifier), service, operation, metadata, payload, topic, row.get("firstSeen")))
+    for observation in observations:
+        outbox.record(*observation)
     for topic,path in (("shipments","/api/shipments"),("inbox","/api/inbox"),("energy","/api/energy"),("inventory","/api/inventory"),("territory","/api/territory")):
         try:
             data = get(path)

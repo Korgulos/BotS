@@ -129,6 +129,27 @@ bounded (5000 pending observations / 128 MiB); it never silently evicts unacknow
 data. Original inspector capture timestamps remain inside snapshot payloads.
 Bridge read/upload timestamps do not prove the server/game state was refreshed.
 
+The bridge keeps local RPC history in the `rpc_history` table of its configured
+`outbox_path` (normally `cloud/.state/outbox.sqlite3`). Each identified completed
+game RPC observed by Inspector has a row with timestamp, service, method, status
+and sizes. Authentication RPCs are excluded. The request and response columns
+contain the available decoded projections. For methods without a decoder, only
+metadata is recorded. The archive survives Render acknowledgement. It starts
+with newly observed RPCs because old checkpoints contain only hashes.
+
+Inspector 0.32.1 adds the opaque battle key and event type from the typed
+`GetMapStats` request. Use the same battle key shown for the TB phases to
+retrieve archived statistics for that map:
+
+```sql
+SELECT observed_at, request_json, response_json
+FROM rpc_history
+WHERE service = 'TerritoryRpc'
+  AND operation = 'GetMapStats'
+  AND json_extract(request_json, '$.battleKey') = '<battle key>'
+ORDER BY observed_at;
+```
+
 ## API
 
 Admin bearer:
