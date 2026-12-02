@@ -69,3 +69,31 @@ node_modules/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Inspector builds; generated game interop/DLLs are never part of the repository
+/inspector/bin/
+/inspector/obj/
+
+# Private credentials and local authentication material
+credentials.json
+.netrc
+.pypirc
+.envrc
+id_rsa
+id_ed25519
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+.aws/
+.ssh/
+
+# Local BepInEx/game runtime and per-run inspector access key
+BepInEx/
+interop/
+unity-libs/
+external-inspector-url.txt
+*.dll
+*.exe
+*.pdb

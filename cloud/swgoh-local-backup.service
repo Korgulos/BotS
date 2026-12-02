@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up local SWGoH PostgreSQL
+Requires=swgoh-local.service
+After=swgoh-local.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/korgulos/Documents/Python/BotS
+Environment=PYTHONPATH=/home/korgulos/Documents/Python/BotS/cloud
+ExecStart=/home/korgulos/Documents/Python/BotS/work/cloud-pg-venv/bin/python -m swgoh_cloud.local_postgres backup
+UMask=0077

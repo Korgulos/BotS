@@ -1,0 +1,6162 @@
+[
+  {
+    "service": "TerritoryRpc",
+    "operation": "GetTerritoryMapStatuses",
+    "requestType": "Protos.GetTerritoryMapStatusesRequest",
+    "responseType": "Protos.GetTerritoryMapStatusesResponse",
+    "requestFields": [
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      },
+      {
+        "name": "CachedUnitSnapshotMapId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryBattleResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleResult>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      },
+      {
+        "name": "TerritoryTournamentEventStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryTournamentEventStatus>"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "DeployUnits",
+    "requestType": "Protos.DeployUnitsRequest",
+    "responseType": "Protos.DeployUnitsResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "ZoneId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      },
+      {
+        "name": "DefensiveSquad",
+        "type": "Protos.Squad"
+      },
+      {
+        "name": "KnownCommandState",
+        "type": "Protos.TerritoryZoneCommandState"
+      },
+      {
+        "name": "DeploymentTarget",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DeployUnitsTarget>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      },
+      {
+        "name": "TerritoryTournamentEventStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryTournamentEventStatus>"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "GetMapStats",
+    "requestType": "Protos.GetMapStatsRequest",
+    "responseType": "Protos.GetMapStatsResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "MapStatId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Context",
+        "type": "Protos.TerritoryMapStatContext"
+      },
+      {
+        "name": "CurrentStat",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryMapStat>"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "JoinTerritoryEvent",
+    "requestType": "Protos.JoinTerritoryEventRequest",
+    "responseType": "Protos.JoinTerritoryEventResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      },
+      {
+        "name": "TerritoryTournamentEventStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryTournamentEventStatus>"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "LeaveTerritoryEvent",
+    "requestType": "Protos.LeaveTerritoryEventRequest",
+    "responseType": "Protos.LeaveTerritoryEventResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      },
+      {
+        "name": "TerritoryTournamentEventStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryTournamentEventStatus>"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "CommandTerritory",
+    "requestType": "Protos.CommandTerritoryRequest",
+    "responseType": "Protos.CommandTerritoryResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "ZoneId",
+        "type": "System.String"
+      },
+      {
+        "name": "Message",
+        "type": "System.String"
+      },
+      {
+        "name": "OrderState",
+        "type": "Protos.TerritoryZoneCommandState"
+      },
+      {
+        "name": "ZoneInstance",
+        "type": "Protos.TerritoryZoneInstance"
+      },
+      {
+        "name": "SendNotification",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Message",
+        "type": "System.String"
+      },
+      {
+        "name": "LastNotificationTime",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "ReportGuild",
+    "requestType": "Protos.ReportGuildRequest",
+    "responseType": "Protos.ReportGuildResponse",
+    "requestFields": [
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      },
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "ReportDetails",
+        "type": "System.String"
+      },
+      {
+        "name": "Category",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "GetWarSquadStats",
+    "requestType": "Protos.GetWarSquadStatsRequest",
+    "responseType": "Protos.GetWarSquadStatsResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "ZoneId",
+        "type": "System.String"
+      },
+      {
+        "name": "ZoneInstance",
+        "type": "Protos.TerritoryZoneInstance"
+      },
+      {
+        "name": "SquadId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventType",
+        "type": "Protos.GameEventType"
+      },
+      {
+        "name": "TournamentMatchId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "WarSquad",
+        "type": "Protos.TerritoryWarSquad"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "GetTournamentMatchAwayStatus",
+    "requestType": "Protos.GetTournamentMatchAwayStatusRequest",
+    "responseType": "Protos.GetTournamentMatchAwayStatusResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      },
+      {
+        "name": "MatchId",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AwayStatus",
+        "type": "Protos.TerritoryTournamentParticipantStatus"
+      }
+    ]
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "SaveTerritoryDefense",
+    "requestType": "Protos.SaveTerritoryDefenseRequest",
+    "responseType": "Protos.SaveTerritoryDefenseResponse",
+    "requestFields": [
+      {
+        "name": "Defenses",
+        "type": "Protos.TerritoryDefense"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "TerritoryRpc",
+    "operation": "SaveTerritoryTournamentRoster",
+    "requestType": "Protos.SaveTerritoryTournamentRosterRequest",
+    "responseType": "Protos.SaveTerritoryTournamentRosterResponse",
+    "requestFields": [
+      {
+        "name": "TerritoryMapId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TournamentRoster",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.UnitBattleStat>"
+      },
+      {
+        "name": "DatacronRoster",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DatacronBattleStat>"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "LevelMod",
+    "requestType": "Protos.LevelModRequest",
+    "responseType": "Protos.LevelModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModLevelCount",
+        "type": "System.Int32"
+      },
+      {
+        "name": "ModConsumedId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "BatchLevelMod",
+    "requestType": "Protos.BatchLevelModRequest",
+    "responseType": "Protos.LevelModResponse",
+    "requestFields": [
+      {
+        "name": "ModLevel",
+        "type": "System.Int32"
+      },
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModIds",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "LockMod",
+    "requestType": "Protos.LockModRequest",
+    "responseType": "Protos.LockModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "UnlockMod",
+    "requestType": "Protos.UnlockModRequest",
+    "responseType": "Protos.UnlockModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "SellMod",
+    "requestType": "Protos.SellModRequest",
+    "responseType": "Protos.SellModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "UpdateMods",
+    "requestType": "Protos.UpdateModsRequest",
+    "responseType": "Protos.UpdateModsResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "AutoAssigned",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "ModEquippedId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "ModUnequippedId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "TierMod",
+    "requestType": "Protos.TierModRequest",
+    "responseType": "Protos.TierModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "PromoteMod",
+    "requestType": "Protos.PromoteModRequest",
+    "responseType": "Protos.PromoteModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "OverclockMod",
+    "requestType": "Protos.OverclockModRequest",
+    "responseType": "Protos.OverclockModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "GetModLoadouts",
+    "requestType": "Protos.GetModLoadoutsRequest",
+    "responseType": "Protos.GetModLoadoutsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "ModLoadoutTab",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ModLoadoutTab>"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "SaveModLoadout",
+    "requestType": "Protos.SaveModLoadoutRequest",
+    "responseType": "Protos.SaveModLoadoutResponse",
+    "requestFields": [
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModLoadout",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ModLoadout>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "DeleteModLoadout",
+    "requestType": "Protos.DeleteModLoadoutRequest",
+    "responseType": "Protos.DeleteModLoadoutResponse",
+    "requestFields": [
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "LoadoutId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "AddModLoadoutTab",
+    "requestType": "Protos.AddModLoadoutTabRequest",
+    "responseType": "Protos.AddModLoadoutTabResponse",
+    "requestFields": [
+      {
+        "name": "TabName",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "ModLoadoutTabAdded",
+        "type": "Protos.ModLoadoutTab"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "RenameModLoadoutTab",
+    "requestType": "Protos.RenameModLoadoutTabRequest",
+    "responseType": "Protos.RenameModLoadoutTabResponse",
+    "requestFields": [
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "TabName",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "UpdateModLoadoutTab",
+    "requestType": "Protos.UpdateModLoadoutTabRequest",
+    "responseType": "Protos.UpdateModLoadoutTabResponse",
+    "requestFields": [
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "TabName",
+        "type": "System.String"
+      },
+      {
+        "name": "Unique",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "DeleteModLoadoutTab",
+    "requestType": "Protos.DeleteModLoadoutTabRequest",
+    "responseType": "Protos.DeleteModLoadoutTabResponse",
+    "requestFields": [
+      {
+        "name": "TabId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "RerollMod",
+    "requestType": "Protos.RerollModRequest",
+    "responseType": "Protos.RerollModResponse",
+    "requestFields": [
+      {
+        "name": "ModId",
+        "type": "System.String"
+      },
+      {
+        "name": "ChosenRerollUnitStatId",
+        "type": "Protos.UnitStat"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "StatMod",
+        "type": "Protos.StatMod"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "AcceptRerolledMod",
+    "requestType": "Protos.AcceptRerolledModRequest",
+    "responseType": "Protos.AcceptRerolledModResponse",
+    "requestFields": [
+      {
+        "name": "KeepMod",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "AddModFilter",
+    "requestType": "Protos.AddModFilterRequest",
+    "responseType": "Protos.AddModFilterResponse",
+    "requestFields": [
+      {
+        "name": "Filter",
+        "type": "Protos.StatModFilter"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "DeleteModFilter",
+    "requestType": "Protos.DeleteModFilterRequest",
+    "responseType": "Protos.DeleteModFilterResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "GetModFilters",
+    "requestType": "Protos.GetModFiltersRequest",
+    "responseType": "Protos.GetModFiltersResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Filter",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.StatModFilter>"
+      }
+    ]
+  },
+  {
+    "service": "StatModRpc",
+    "operation": "RevealAllSecondaries",
+    "requestType": "Protos.RevealAllSecondariesRequest",
+    "responseType": "Protos.RevealAllSecondariesResponse",
+    "requestFields": [
+      {
+        "name": "ModSessionId",
+        "type": "System.String"
+      },
+      {
+        "name": "ModId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "ChannelRpc",
+    "operation": "GetEvents",
+    "requestType": "Protos.GetChannelEventsRequest",
+    "responseType": "Protos.GetChannelEventsResponse",
+    "requestFields": [
+      {
+        "name": "EventCount",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastUpdateTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastUpdateInterval",
+        "type": "System.Int32"
+      },
+      {
+        "name": "ChannelEventRequest",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEventRequest>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UpdateTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "UpdateInterval",
+        "type": "System.Int32"
+      },
+      {
+        "name": "Event",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEvent>"
+      }
+    ]
+  },
+  {
+    "service": "ChannelRpc",
+    "operation": "PublishMessage",
+    "requestType": "Protos.PublishChannelMessageRequest",
+    "responseType": "Protos.PublishChannelMessageResponse",
+    "requestFields": [
+      {
+        "name": "ChannelId",
+        "type": "System.String"
+      },
+      {
+        "name": "CorrelationId",
+        "type": "System.String"
+      },
+      {
+        "name": "Message",
+        "type": "System.String"
+      },
+      {
+        "name": "EventCount",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastUpdateTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastUpdateInterval",
+        "type": "System.Int32"
+      },
+      {
+        "name": "QueryEventsInChannel",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Data",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEventData>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UpdateTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "UpdateInterval",
+        "type": "System.Int32"
+      },
+      {
+        "name": "Event",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEvent>"
+      }
+    ]
+  },
+  {
+    "service": "ChannelRpc",
+    "operation": "PublishEvents",
+    "requestType": "Protos.PublishChannelEventsRequest",
+    "responseType": "Protos.PublishChannelEventsResponse",
+    "requestFields": [
+      {
+        "name": "Event",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEvent>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChannelRpc",
+    "operation": "QueryEvents",
+    "requestType": "Protos.QueryChannelEventsRequest",
+    "responseType": "Protos.QueryChannelEventsResponse",
+    "requestFields": [
+      {
+        "name": "EventCount",
+        "type": "System.Int32"
+      },
+      {
+        "name": "MinTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "MaxTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "ChannelId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "ChannelEventRequest",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEventRequest>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Event",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelEvent>"
+      }
+    ]
+  },
+  {
+    "service": "SessionRpc",
+    "operation": "CreateSession",
+    "requestType": "Protos.CreateChannelSessionRequest",
+    "responseType": "Protos.CreateChannelSessionResponse",
+    "requestFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "DisplayName",
+        "type": "System.String"
+      },
+      {
+        "name": "Permission",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChannelPermission>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "SessionRpc",
+    "operation": "ClearSession",
+    "requestType": "Protos.ClearChannelSessionRequest",
+    "responseType": "Protos.ClearChannelSessionResponse",
+    "requestFields": [
+      {
+        "name": "AuthId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "SessionRpc",
+    "operation": "UpdateSession",
+    "requestType": "Protos.UpdateChannelSessionRequest",
+    "responseType": "Protos.UpdateChannelSessionResponse",
+    "requestFields": [
+      {
+        "name": "SessionUpdate",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SessionUpdate>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "TelemetryRpc",
+    "operation": "ReportTelemetry",
+    "requestType": "Protos.ReportTelemetryRequest",
+    "responseType": "Protos.ReportTelemetryResponse",
+    "requestFields": [
+      {
+        "name": "CurrentClientTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "TelemetryEvent",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "TelemetryRpc",
+    "operation": "ReportGuildChatTelemetry",
+    "requestType": "Protos.ChatTelemetryRequest",
+    "responseType": "Protos.ChatTelemetryResponse",
+    "requestFields": [
+      {
+        "name": "ChatInteraction",
+        "type": "Protos.ChatInteraction"
+      },
+      {
+        "name": "ChatsSent",
+        "type": "System.Int32"
+      },
+      {
+        "name": "RoomId",
+        "type": "System.String"
+      },
+      {
+        "name": "Type",
+        "type": "Protos.RoomType"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "TelemetryRpc",
+    "operation": "ReportPackOddsDisclosureTelemetry",
+    "requestType": "Protos.ReportOddsDiscloseRequest",
+    "responseType": "Protos.ReportOddsDisclosureResponse",
+    "requestFields": [
+      {
+        "name": "PackId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "GameRpc",
+    "operation": "GetGameData",
+    "requestType": "Protos.GameDataRequest",
+    "responseType": "Protos.GameDataResponse",
+    "requestFields": [
+      {
+        "name": "Version",
+        "type": "System.String"
+      },
+      {
+        "name": "DevicePlatform",
+        "type": "System.String"
+      },
+      {
+        "name": "IncludePveUnits",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "RequestSegment",
+        "type": "Protos.GameDataSegment"
+      },
+      {
+        "name": "Items",
+        "type": "System.Int64"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "GuildBanner",
+        "type": "Protos.GuildBannerDef"
+      },
+      {
+        "name": "SocialStatus",
+        "type": "Protos.SocialStatus"
+      },
+      {
+        "name": "TimeZoneChangeConfig",
+        "type": "Protos.TimeZoneChangeConfig"
+      },
+      {
+        "name": "GuildRaidGlobalConfig",
+        "type": "Protos.GuildRaidGlobalConfig"
+      },
+      {
+        "name": "TerritoryTournamentDailyRewardTable",
+        "type": "Protos.TerritoryTournamentDailyRewardTable"
+      },
+      {
+        "name": "LinkingReward",
+        "type": "Protos.BucketItem"
+      },
+      {
+        "name": "Effect",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Effect>"
+      },
+      {
+        "name": "BattleEnvironments",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BattleEnvironment>"
+      },
+      {
+        "name": "XpTable",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.XpTable>"
+      },
+      {
+        "name": "Table",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Table>"
+      },
+      {
+        "name": "Material",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.CraftingMaterialDef>"
+      },
+      {
+        "name": "Category",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Category>"
+      },
+      {
+        "name": "Equipment",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EquipmentDef>"
+      },
+      {
+        "name": "HelpEntry",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.HelpEntry>"
+      },
+      {
+        "name": "TargetingSet",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TargetingSet>"
+      },
+      {
+        "name": "EventSampling",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EventSampling>"
+      },
+      {
+        "name": "Skill",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SkillDefinition>"
+      },
+      {
+        "name": "Requirement",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Requirement>"
+      },
+      {
+        "name": "PowerUpBundle",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PowerUpBundle>"
+      },
+      {
+        "name": "UnlockAnnouncementDefinition",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.UnlockAnnouncementDefinition>"
+      },
+      {
+        "name": "BattleTargetingRule",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EffectTarget>"
+      },
+      {
+        "name": "EnvironmentCollection",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EnvironmentCollection>"
+      },
+      {
+        "name": "PersistentVfx",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PersistentVfx>"
+      },
+      {
+        "name": "PlayerTitle",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerTitleDefinition>"
+      }
+    ]
+  },
+  {
+    "service": "GameRpc",
+    "operation": "GetLocalizationBundle",
+    "requestType": "Protos.LocalizationBundleRequest",
+    "responseType": "Protos.LocalizationBundleResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "LocalizationBundle",
+        "type": "Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray`1<System.Byte>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "BuyItem",
+    "requestType": "Protos.StoreTransactionRequest",
+    "responseType": "Protos.StoreTransactionResponse",
+    "requestFields": [
+      {
+        "name": "ItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "PaymentCurrency",
+        "type": "Protos.CurrencyType"
+      },
+      {
+        "name": "Receipt",
+        "type": "System.String"
+      },
+      {
+        "name": "Signature",
+        "type": "System.String"
+      },
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      },
+      {
+        "name": "Price",
+        "type": "System.Single"
+      },
+      {
+        "name": "CurrencyCode",
+        "type": "System.String"
+      },
+      {
+        "name": "Quantity",
+        "type": "System.Int32"
+      },
+      {
+        "name": "InboxReceipt",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "VisitReason",
+        "type": "System.String"
+      },
+      {
+        "name": "SubLocation",
+        "type": "Protos.EconomyEventSubLocation"
+      },
+      {
+        "name": "ClientIpAddress",
+        "type": "System.String"
+      },
+      {
+        "name": "CountryCode",
+        "type": "System.String"
+      },
+      {
+        "name": "Locale",
+        "type": "System.String"
+      },
+      {
+        "name": "PurchaseContextId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AmountSpent",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastSpentTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "StoreItemNameKey",
+        "type": "System.String"
+      },
+      {
+        "name": "RedemptionCodeOffer",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "RedemptionCodeMessageSubjectKey",
+        "type": "System.String"
+      },
+      {
+        "name": "RedemptionCodeMessageBodyKey",
+        "type": "System.String"
+      },
+      {
+        "name": "CartName",
+        "type": "System.String"
+      },
+      {
+        "name": "CheckoutCode",
+        "type": "System.String"
+      },
+      {
+        "name": "GameId",
+        "type": "System.String"
+      },
+      {
+        "name": "PurchasedResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      },
+      {
+        "name": "UnresolvedRecipientChoice",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.StoreTransactionRecipientChoiceOption>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "ClaimWindowsStoreOffer",
+    "requestType": "Protos.ClaimWindowsStoreOfferRequest",
+    "responseType": "Protos.ClaimWindowsStoreOfferResponse",
+    "requestFields": [
+      {
+        "name": "OfferId",
+        "type": "System.String"
+      },
+      {
+        "name": "ReceiptTransactionId",
+        "type": "System.String"
+      },
+      {
+        "name": "PurchaseContextId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "AmountSpent",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastSpentTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "DismissItem",
+    "requestType": "Protos.DismissItemRequest",
+    "responseType": "Protos.DismissItemResponse",
+    "requestFields": [
+      {
+        "name": "ItemId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "BuyShipmentItem",
+    "requestType": "Protos.ShipmentTransactionRequest",
+    "responseType": "Protos.ShipmentTransactionResponse",
+    "requestFields": [
+      {
+        "name": "ShipmentType",
+        "type": "Protos.ShipmentType"
+      },
+      {
+        "name": "ItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "FromFindFlow",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "SubLocation",
+        "type": "Protos.EconomyEventSubLocation"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PurchasedResult",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RefreshEnergy",
+    "requestType": "Protos.RefreshTransactionRequest",
+    "responseType": "Protos.RefreshTransactionResponse",
+    "requestFields": [
+      {
+        "name": "EnergyType",
+        "type": "Protos.EnergyType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "PurchaseShipmentRefresh",
+    "requestType": "Protos.PurchaseShipmentRefreshRequest",
+    "responseType": "Protos.PurchaseShipmentRefreshResponse",
+    "requestFields": [
+      {
+        "name": "ShipmentType",
+        "type": "Protos.ShipmentType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Result",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Shipment",
+        "type": "Protos.Shipment"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RefreshCooldown",
+    "requestType": "Protos.RefreshCooldownRequest",
+    "responseType": "Protos.RefreshCooldownResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "ResetDailyActionCap",
+    "requestType": "Protos.ResetDailyActionCapRequest",
+    "responseType": "Protos.ResetDailyActionCapResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RefreshShipments",
+    "requestType": "Protos.RefreshShipmentsRequest",
+    "responseType": "Protos.RefreshShipmentsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Shipment",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Shipment>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "GetExchangeStoreItemByCurrency",
+    "requestType": "Protos.GetExchangeStoreItemByCurrencyRequest",
+    "responseType": "Protos.GetExchangeStoreItemByCurrencyResponse",
+    "requestFields": [
+      {
+        "name": "Currency",
+        "type": "Protos.CurrencyType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "StoreItem",
+        "type": "Protos.StoreItem"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "GetGiftEligibility",
+    "requestType": "Protos.GetGiftEligibilityRequest",
+    "responseType": "Protos.GetGiftEligibilityResponse",
+    "requestFields": [
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "PrepareGiftPurchase",
+    "requestType": "Protos.PrepareGiftPurchaseRequest",
+    "responseType": "Protos.PrepareGiftPurchaseResponse",
+    "requestFields": [
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientPlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TransactionId",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "CancelGiftPurchase",
+    "requestType": "Protos.CancelGiftPurchaseRequest",
+    "responseType": "Protos.CancelGiftPurchaseResponse",
+    "requestFields": [
+      {
+        "name": "TransactionId",
+        "type": "System.String"
+      },
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientPlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "ConfirmStorePurchaseSuccess",
+    "requestType": "Protos.ConfirmStorePurchaseSuccessRequest",
+    "responseType": "Protos.ConfirmStorePurchaseSuccessResponse",
+    "requestFields": [
+      {
+        "name": "TransactionId",
+        "type": "System.String"
+      },
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientPlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "ClientIpAddress",
+        "type": "System.String"
+      },
+      {
+        "name": "PurchaseContextId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "ConfirmEAAppGiftPurchase",
+    "requestType": "Protos.ConfirmEAAppGiftPurchaseRequest",
+    "responseType": "Protos.ConfirmEAAppGiftPurchaseResponse",
+    "requestFields": [
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientPlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "DisambiguateGiftPurchase",
+    "requestType": "Protos.DisambiguateGiftPurchaseRequest",
+    "responseType": "Protos.DisambiguateGiftPurchaseResponse",
+    "requestFields": [
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientPlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "PurchasedResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RemoveStoreItemRecipientBinding",
+    "requestType": "Protos.RemoveStoreItemRecipientBindingRequest",
+    "responseType": "Protos.RemoveStoreItemRecipientBindingResponse",
+    "requestFields": [
+      {
+        "name": "ItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "RecipientId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "GetWebStoreBucket",
+    "requestType": "Protos.GetWebStoreBucketRequest",
+    "responseType": "Protos.WebStoreBucket",
+    "requestFields": [
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      },
+      {
+        "name": "BucketCards",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BucketCard>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "GetWebStoreBulkBuckets",
+    "requestType": "Protos.GetWebStoreBulkBucketsRequest",
+    "responseType": "Protos.GetWebStoreBulkBucketsResponse",
+    "requestFields": [
+      {
+        "name": "Requests",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GetWebStoreBucketRequest>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Buckets",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.WebStoreBucketMapEntry>"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "PrepareWebStoreDiscountDeeplink",
+    "requestType": "Protos.PrepareWebStoreDiscountDeeplinkRequest",
+    "responseType": "Protos.PrepareWebStoreDiscountDeeplinkResponse",
+    "requestFields": [
+      {
+        "name": "CouponId",
+        "type": "System.Int64"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "SavePurchaseContext",
+    "requestType": "Protos.SavePurchaseContextRequest",
+    "responseType": "Protos.SavePurchaseContextResponse",
+    "requestFields": [
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      },
+      {
+        "name": "ProductId",
+        "type": "System.String"
+      },
+      {
+        "name": "StoreItemId",
+        "type": "System.String"
+      },
+      {
+        "name": "Item",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PurchaseContextItem>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PurchaseContextId",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RemovePurchaseContext",
+    "requestType": "Protos.RemovePurchaseContextRequest",
+    "responseType": "Protos.RemovePurchaseContextResponse",
+    "requestFields": [
+      {
+        "name": "PurchaseContextId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "RedeemCode",
+    "requestType": "Protos.WebStoreRedemptionCodeRequest",
+    "responseType": "Protos.WebStoreRedemptionCodeResponse",
+    "requestFields": [
+      {
+        "name": "RedeemCode",
+        "type": "System.String"
+      },
+      {
+        "name": "ClientIpAddress",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "RedemptionMessage",
+        "type": "System.String"
+      },
+      {
+        "name": "RedemptionStatusCode",
+        "type": "System.Int32"
+      }
+    ]
+  },
+  {
+    "service": "StoreRpc",
+    "operation": "WebStorePageSwitch",
+    "requestType": "Protos.WebStorePageSwitchRequest",
+    "responseType": "Protos.WebStorePageSwitchResponse",
+    "requestFields": [
+      {
+        "name": "PageContext",
+        "type": "Protos.WebStorePageContext"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthGoogle",
+    "requestType": "Protos.AuthGoogleRequest",
+    "responseType": "Protos.AuthGoogleResponse",
+    "requestFields": [
+      {
+        "name": "OauthToken",
+        "type": "System.String"
+      },
+      {
+        "name": "Language",
+        "type": "System.String"
+      },
+      {
+        "name": "BindOption",
+        "type": "Protos.BindOption"
+      },
+      {
+        "name": "BundleId",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "GuestId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SessionStartContext",
+        "type": "Protos.SessionStartContext"
+      },
+      {
+        "name": "DevicePreferences",
+        "type": "Protos.DevicePreferences"
+      },
+      {
+        "name": "AuthCode",
+        "type": "System.String"
+      },
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      },
+      {
+        "name": "BindChallenge",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthGameCenter",
+    "requestType": "Protos.AuthGameCenterRequest",
+    "responseType": "Protos.AuthGameCenterResponse",
+    "requestFields": [
+      {
+        "name": "GameCenterId",
+        "type": "System.String"
+      },
+      {
+        "name": "Language",
+        "type": "System.String"
+      },
+      {
+        "name": "BindOption",
+        "type": "Protos.BindOption"
+      },
+      {
+        "name": "BundleId",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "GuestId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SessionStartContext",
+        "type": "Protos.SessionStartContext"
+      },
+      {
+        "name": "DevicePreferences",
+        "type": "Protos.DevicePreferences"
+      },
+      {
+        "name": "IdentityVerificationData",
+        "type": "Protos.GameCenterIdentityVerificationData"
+      },
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      },
+      {
+        "name": "BindChallenge",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthGuest",
+    "requestType": "Protos.AuthGuestRequest",
+    "responseType": "Protos.AuthGuestResponse",
+    "requestFields": [
+      {
+        "name": "Uid",
+        "type": "System.String"
+      },
+      {
+        "name": "Language",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "BundleId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SessionStartContext",
+        "type": "Protos.SessionStartContext"
+      },
+      {
+        "name": "DevicePreferences",
+        "type": "Protos.DevicePreferences"
+      },
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoLogout",
+    "requestType": "Protos.AuthLogoutRequest",
+    "responseType": "Protos.AuthLogoutResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "UpdateAgeGateStatus",
+    "requestType": "Protos.UpdateAgeGateStatusRequest",
+    "responseType": "Protos.UpdateAgeGateStatusResponse",
+    "requestFields": [
+      {
+        "name": "Age",
+        "type": "Protos.YearMonth"
+      },
+      {
+        "name": "DeviceId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AgeGateStatus",
+        "type": "Protos.AgeGateStatus"
+      },
+      {
+        "name": "AllowPlatformLoginOverride",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthByAccessCode",
+    "requestType": "Protos.AuthByAccessCodeRequest",
+    "responseType": "Protos.AuthByAccessCodeResponse",
+    "requestFields": [
+      {
+        "name": "AccessCode",
+        "type": "System.String"
+      },
+      {
+        "name": "ClientIpAddress",
+        "type": "System.String"
+      },
+      {
+        "name": "RedirectUri",
+        "type": "System.String"
+      },
+      {
+        "name": "PageContext",
+        "type": "Protos.WebStorePageContext"
+      },
+      {
+        "name": "CodeVerifier",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SessionId",
+        "type": "System.String"
+      },
+      {
+        "name": "SessionToken",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "IsSessionActive",
+    "requestType": "Protos.AuthSessionActiveRequest",
+    "responseType": "Protos.AuthSessionActiveResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Active",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthByRefreshToken",
+    "requestType": "Protos.AuthByRefreshTokenRequest",
+    "responseType": "Protos.AuthByRefreshTokenResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "SessionId",
+        "type": "System.String"
+      },
+      {
+        "name": "SessionToken",
+        "type": "System.String"
+      },
+      {
+        "name": "RefreshToken",
+        "type": "System.String"
+      },
+      {
+        "name": "RefreshTokenExpiryUtcSeconds",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "AuthRpc",
+    "operation": "DoAuthNucleus",
+    "requestType": "Protos.AuthNucleusRequest",
+    "responseType": "Protos.AuthNucleusResponse",
+    "requestFields": [
+      {
+        "name": "NucleusAuthToken",
+        "type": "System.String"
+      },
+      {
+        "name": "Language",
+        "type": "System.String"
+      },
+      {
+        "name": "BindOption",
+        "type": "Protos.BindOption"
+      },
+      {
+        "name": "BundleId",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "GuestId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SessionStartContext",
+        "type": "Protos.SessionStartContext"
+      },
+      {
+        "name": "DevicePreferences",
+        "type": "Protos.DevicePreferences"
+      },
+      {
+        "name": "CreatePlayerIfNotBound",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "StorePlatform",
+        "type": "Protos.StorePlatform"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      },
+      {
+        "name": "BindChallenge",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "LightspeedTokenRpc",
+    "operation": "ApplyLightspeedToken",
+    "requestType": "Protos.ApplyLightspeedTokenRequest",
+    "responseType": "Protos.ApplyLightspeedTokenResponse",
+    "requestFields": [
+      {
+        "name": "LightspeedTokenId",
+        "type": "System.String"
+      },
+      {
+        "name": "UnitDefinitionId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "LightspeedTokenRpc",
+    "operation": "DismantleLightspeedToken",
+    "requestType": "Protos.DismantleLightspeedTokenRequest",
+    "responseType": "Protos.DismantleLightspeedTokenResponse",
+    "requestFields": [
+      {
+        "name": "LightspeedTokenId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "GameChannelRpc",
+    "operation": "CreateSession",
+    "requestType": "Protos.CreateGameChannelSessionRequest",
+    "responseType": "Protos.CreateGameChannelSessionResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "AuthId",
+        "type": "System.String"
+      },
+      {
+        "name": "AuthToken",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "MatchMakingRpc",
+    "operation": "FindPlayer",
+    "requestType": "Protos.MatchMakingRequest",
+    "responseType": "Protos.MatchMakingResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "EventId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventInstanceId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UsingTutorialArenaOpponents",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PlayerStatus",
+        "type": "Protos.LeaderboardStatus"
+      },
+      {
+        "name": "Opponent",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.MatchedPlayer>"
+      }
+    ]
+  },
+  {
+    "service": "LeaderboardRpc",
+    "operation": "GetLeaderboard",
+    "requestType": "Protos.LeaderboardRequest",
+    "responseType": "Protos.LeaderboardResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "EventId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventInstanceId",
+        "type": "System.String"
+      },
+      {
+        "name": "GroupId",
+        "type": "System.String"
+      },
+      {
+        "name": "LeaderboardType",
+        "type": "Protos.LeaderboardType"
+      },
+      {
+        "name": "League",
+        "type": "System.Int32"
+      },
+      {
+        "name": "Division",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerStatus",
+        "type": "Protos.LeaderboardStatus"
+      },
+      {
+        "name": "Player",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.LeaderboardPlayer>"
+      },
+      {
+        "name": "Leaderboard",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.LeaderboardData>"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "GetEpisodeStatus",
+    "requestType": "Protos.EpisodeStatusRequest",
+    "responseType": "Protos.EpisodeStatusResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "EpisodeStatus",
+        "type": "Protos.EpisodeStatus"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "ClaimEpisodeTrackReward",
+    "requestType": "Protos.ClaimEpisodeTrackRewardRequest",
+    "responseType": "Protos.ClaimEpisodeTrackRewardResponse",
+    "requestFields": [
+      {
+        "name": "IncludeRepeatable",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "RegularRewardIndex",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      },
+      {
+        "name": "PremiumRewardIndex",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "ClaimQuestsAndHeadlines",
+    "requestType": "Protos.ClaimQuestsAndHeadlinesRequest",
+    "responseType": "Protos.ClaimQuestsAndHeadlinesResponse",
+    "requestFields": [
+      {
+        "name": "ChallengeId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "QuestBlockId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerUpdate",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "Delta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "ClaimTotalEraLevelReward",
+    "requestType": "Protos.ClaimTotalEraLevelRewardRequest",
+    "responseType": "Protos.ClaimTotalEraLevelRewardResponse",
+    "requestFields": [
+      {
+        "name": "RewardRank",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "LevelUpEraUnit",
+    "requestType": "Protos.LevelUpEraUnitRequest",
+    "responseType": "Protos.LevelUpEraUnitResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "EraStatus",
+        "type": "Protos.EraStatus"
+      }
+    ]
+  },
+  {
+    "service": "SagaRpc",
+    "operation": "ColiseumDailyReward",
+    "requestType": "Protos.ColiseumDailyRewardRequest",
+    "responseType": "Protos.ColiseumDailyRewardResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "EraStatus",
+        "type": "Protos.EraStatus"
+      },
+      {
+        "name": "LeaderboardRank",
+        "type": "System.Int32"
+      }
+    ]
+  },
+  {
+    "service": "AllyListRpc",
+    "operation": "GetAllyList",
+    "requestType": "Protos.AllyListRequest",
+    "responseType": "Protos.AllyListResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "AllyList",
+        "type": "Protos.AllyList"
+      }
+    ]
+  },
+  {
+    "service": "AllyListRpc",
+    "operation": "RequestAlly",
+    "requestType": "Protos.AllyChangeRequest",
+    "responseType": "Protos.AllyChangeResponse",
+    "requestFields": [
+      {
+        "name": "AllyId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Ally",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Ally>"
+      }
+    ]
+  },
+  {
+    "service": "AllyListRpc",
+    "operation": "RequestAllyByAllyCode",
+    "requestType": "Protos.AllyChangeRequest",
+    "responseType": "Protos.AllyChangeResponse",
+    "requestFields": [
+      {
+        "name": "AllyId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Ally",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Ally>"
+      }
+    ]
+  },
+  {
+    "service": "AllyListRpc",
+    "operation": "RemoveAlly",
+    "requestType": "Protos.AllyChangeRequest",
+    "responseType": "Protos.AllyChangeResponse",
+    "requestFields": [
+      {
+        "name": "AllyId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Ally",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Ally>"
+      }
+    ]
+  },
+  {
+    "service": "ChallengeRpc",
+    "operation": "ClaimChallenge",
+    "requestType": "Protos.ClaimChallengeRequest",
+    "responseType": "Protos.ClaimChallengeResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerUpdate",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "Delta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "ChallengeRpc",
+    "operation": "ActivateChallenge",
+    "requestType": "Protos.ActivateChallengeRequest",
+    "responseType": "Protos.ActivateChallengeResponse",
+    "requestFields": [
+      {
+        "name": "ChallengeId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChallengeRpc",
+    "operation": "AbandonChallenge",
+    "requestType": "Protos.AbandonChallengeRequest",
+    "responseType": "Protos.AbandonChallengeResponse",
+    "requestFields": [
+      {
+        "name": "ChallengeId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "LoyaltyRpc",
+    "operation": "MilestoneEvents",
+    "requestType": "Protos.MilestoneEventsRequest",
+    "responseType": "Protos.MilestoneEventsResponse",
+    "requestFields": [
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      },
+      {
+        "name": "ScheduleFilter",
+        "type": "Protos.ScheduleInstanceFilter"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Event",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.MilestoneEvent>"
+      }
+    ]
+  },
+  {
+    "service": "LoyaltyRpc",
+    "operation": "ClaimMilestones",
+    "requestType": "Protos.ClaimMilestonesRequest",
+    "responseType": "Protos.ClaimMilestonesResponse",
+    "requestFields": [
+      {
+        "name": "EventInstanceId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "EventTier",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UpdatedProgress",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.MilestoneEventProgress>"
+      }
+    ]
+  },
+  {
+    "service": "LoyaltyRpc",
+    "operation": "MilestoneEventsProgress",
+    "requestType": "Protos.MilestoneEventsProgressRequest",
+    "responseType": "Protos.MilestoneEventsProgressResponse",
+    "requestFields": [
+      {
+        "name": "EventInstanceId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Progress",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.MilestoneEventProgress>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "GetUnitStamina",
+    "requestType": "Protos.UnitStaminaRequest",
+    "responseType": "Protos.UnitStaminaResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UnitStamina",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConquestUnitStamina>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "GetConquestStatus",
+    "requestType": "Protos.ConquestStatusRequest",
+    "responseType": "Protos.ConquestStatusResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.ConquestStatus"
+      },
+      {
+        "name": "Energy",
+        "type": "Protos.Energy"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "UpdateArtifact",
+    "requestType": "Protos.UpdateArtifactRequest",
+    "responseType": "Protos.UpdateArtifactResponse",
+    "requestFields": [
+      {
+        "name": "EquipArtifactId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "UnequipArtifactId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "EquippedArtifact",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Artifact>"
+      },
+      {
+        "name": "UnequippedArtifact",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Artifact>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "JoinConquest",
+    "requestType": "Protos.JoinConquestRequest",
+    "responseType": "Protos.JoinConquestResponse",
+    "requestFields": [
+      {
+        "name": "DifficultyType",
+        "type": "Protos.CampaignNodeDifficulty"
+      },
+      {
+        "name": "GameEventId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.ConquestStatus"
+      },
+      {
+        "name": "StoreItemPurchaseResetId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "UseConsumable",
+    "requestType": "Protos.UseConsumableRequest",
+    "responseType": "Protos.UseConsumableResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      },
+      {
+        "name": "UnitToApplyTo",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "ExpireTimeInSeconds",
+        "type": "System.Int64"
+      },
+      {
+        "name": "Energy",
+        "type": "Protos.Energy"
+      },
+      {
+        "name": "UnitStamina",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConquestUnitStamina>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "ReplaceConsumable",
+    "requestType": "Protos.ReplaceConsumableRequest",
+    "responseType": "Protos.ReplaceConsumableResponse",
+    "requestFields": [
+      {
+        "name": "ExistingConsumableId",
+        "type": "System.String"
+      },
+      {
+        "name": "NewConsumableId",
+        "type": "System.String"
+      },
+      {
+        "name": "UnitToApplyTo",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "ExpireTimeInSeconds",
+        "type": "System.Int64"
+      },
+      {
+        "name": "Energy",
+        "type": "Protos.Energy"
+      },
+      {
+        "name": "UnitStamina",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConquestUnitStamina>"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "GetConquestDynamicPreview",
+    "requestType": "Protos.GetConquestDynamicPreviewRequest",
+    "responseType": "Protos.GetConquestDynamicPreviewResponse",
+    "requestFields": [
+      {
+        "name": "SectorId",
+        "type": "System.String"
+      },
+      {
+        "name": "NodeRequest",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "SelectArtifact",
+    "requestType": "Protos.SelectArtifactRequest",
+    "responseType": "Protos.SelectArtifactResponse",
+    "requestFields": [
+      {
+        "name": "NodeIdentifier",
+        "type": "System.String"
+      },
+      {
+        "name": "SelectedIndex",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Artifact",
+        "type": "Protos.Artifact"
+      },
+      {
+        "name": "NodeSelection",
+        "type": "Protos.ConquestNodeSelection"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "SelectMerchantNode",
+    "requestType": "Protos.SelectMerchantNodeRequest",
+    "responseType": "Protos.SelectMerchantNodeResponse",
+    "requestFields": [
+      {
+        "name": "NodeIdentifier",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "NodeIdentifier",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "BuyMerchantNodeItem",
+    "requestType": "Protos.BuyMerchantNodeItemRequest",
+    "responseType": "Protos.BuyMerchantNodeItemResponse",
+    "requestFields": [
+      {
+        "name": "NodeIdentifier",
+        "type": "System.String"
+      },
+      {
+        "name": "SelectedIndex",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PurchasedResult",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "ConquestRpc",
+    "operation": "ClaimImmediateReward",
+    "requestType": "Protos.ClaimImmediateRewardRequest",
+    "responseType": "Protos.ClaimImmediateRewardResponse",
+    "requestFields": [
+      {
+        "name": "ImmediateRewardIndex",
+        "type": "System.Int32"
+      },
+      {
+        "name": "RegularImmediateRewardIndex",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      },
+      {
+        "name": "PremiumImmediateRewardIndex",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "DatacronRpc",
+    "operation": "UpgradeDatacron",
+    "requestType": "Protos.UpgradeDatacronRequest",
+    "responseType": "Protos.UpgradeDatacronResponse",
+    "requestFields": [
+      {
+        "name": "DatacronId",
+        "type": "System.String"
+      },
+      {
+        "name": "TargetTier",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "DatacronRpc",
+    "operation": "UpdateDatacronPrefs",
+    "requestType": "Protos.UpdateDatacronPrefsRequest",
+    "responseType": "Protos.UpdateDatacronPrefsResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      },
+      {
+        "name": "Locked",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Datacron",
+        "type": "Protos.Datacron"
+      }
+    ]
+  },
+  {
+    "service": "DatacronRpc",
+    "operation": "DustDatacrons",
+    "requestType": "Protos.DustDatacronRequest",
+    "responseType": "Protos.DustDatacronResponse",
+    "requestFields": [
+      {
+        "name": "IdList",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "DatacronRpc",
+    "operation": "RerollDatacronAffix",
+    "requestType": "Protos.RerollDatacronAffixRequest",
+    "responseType": "Protos.RerollDatacronAffixResponse",
+    "requestFields": [
+      {
+        "name": "DatacronId",
+        "type": "System.String"
+      },
+      {
+        "name": "Tier",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "DatacronRpc",
+    "operation": "ChooseDatacronRerollOption",
+    "requestType": "Protos.ChooseDatacronRerollOptionRequest",
+    "responseType": "Protos.ChooseDatacronRerollOptionResponse",
+    "requestFields": [
+      {
+        "name": "DatacronId",
+        "type": "System.String"
+      },
+      {
+        "name": "RerollIndex",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuild",
+    "requestType": "Protos.GetGuildRequest",
+    "responseType": "Protos.GetGuildResponse",
+    "requestFields": [
+      {
+        "name": "GuildId",
+        "type": "System.String"
+      },
+      {
+        "name": "IncludeRecentGuildActivityInfo",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "CreateGuild",
+    "requestType": "Protos.CreateGuildRequest",
+    "responseType": "Protos.CreateGuildResponse",
+    "requestFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "PlayerDelta",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "UpdateGuild",
+    "requestType": "Protos.UpdateGuildRequest",
+    "responseType": "Protos.UpdateGuildResponse",
+    "requestFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "DisbandGuild",
+    "requestType": "Protos.DisbandGuildRequest",
+    "responseType": "Protos.DisbandGuildRequest",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "JoinGuild",
+    "requestType": "Protos.JoinGuildRequest",
+    "responseType": "Protos.JoinGuildResponse",
+    "requestFields": [
+      {
+        "name": "GuildId",
+        "type": "System.String"
+      },
+      {
+        "name": "JoinType",
+        "type": "Protos.GuildJoinType"
+      },
+      {
+        "name": "NewLeaderId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.GuildInviteStatus"
+      },
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "CancelJoinGuild",
+    "requestType": "Protos.CancelJoinGuildRequest",
+    "responseType": "Protos.CancelJoinGuildResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "InviteToGuild",
+    "requestType": "Protos.InviteToGuildRequest",
+    "responseType": "Protos.InviteToGuildResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Status",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "LeaveGuild",
+    "requestType": "Protos.LeaveGuildRequest",
+    "responseType": "Protos.LeaveGuildResponse",
+    "requestFields": [
+      {
+        "name": "NewLeaderId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuilds",
+    "requestType": "Protos.GetGuildsRequest",
+    "responseType": "Protos.GetGuildsResponse",
+    "requestFields": [
+      {
+        "name": "FilterType",
+        "type": "Protos.GuildFilterType"
+      },
+      {
+        "name": "StartIndex",
+        "type": "System.Int32"
+      },
+      {
+        "name": "Count",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SearchCriteria",
+        "type": "Protos.SearchCriteria"
+      },
+      {
+        "name": "Name",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TotalRecords",
+        "type": "System.Int32"
+      },
+      {
+        "name": "IncludeStarterGuild",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Guild",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildProfile>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "PromoteMember",
+    "requestType": "Protos.PromoteMemberRequest",
+    "responseType": "Protos.PromoteMemberResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "Protos.GuildMemberLevel"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Member",
+        "type": "Protos.GuildMember"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "DemoteMember",
+    "requestType": "Protos.DemoteMemberRequest",
+    "responseType": "Protos.DemoteMemberResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Member",
+        "type": "Protos.GuildMember"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "RemoveMember",
+    "requestType": "Protos.RemoveMemberRequest",
+    "responseType": "Protos.RemoveMemberResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuildInvites",
+    "requestType": "Protos.GetGuildInviteStatusRequest",
+    "responseType": "Protos.GetGuildInviteStatusResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Status",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "RevokeInvite",
+    "requestType": "Protos.RevokeGuildInviteRequest",
+    "responseType": "Protos.RevokeGuildInviteResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Status",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "RejectJoinRequest",
+    "requestType": "Protos.RejectJoinGuildRequest",
+    "responseType": "Protos.RejectJoinGuildResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Status",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "AcceptJoinRequest",
+    "requestType": "Protos.AcceptJoinGuildRequest",
+    "responseType": "Protos.AcceptJoinGuildResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Member",
+        "type": "Protos.GuildMember"
+      },
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Status",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "ActivateRaid",
+    "requestType": "Protos.GuildRaidActivateRequest",
+    "responseType": "Protos.GuildRaidActivateResponse",
+    "requestFields": [
+      {
+        "name": "GuildRaidId",
+        "type": "System.String"
+      },
+      {
+        "name": "Identifier",
+        "type": "Protos.CampaignElementIdentifier"
+      },
+      {
+        "name": "SingleLaunchConfig",
+        "type": "Protos.GuildRaidLaunchConfig"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "RaidStatus",
+        "type": "Protos.GuildRaidStatus"
+      },
+      {
+        "name": "Inventory",
+        "type": "Protos.GuildInventory"
+      },
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuildRaidStatuses",
+    "requestType": "Protos.GetGuildRaidStatusesRequest",
+    "responseType": "Protos.GetGuildRaidStatusesResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "RaidRewardStatus",
+        "type": "Protos.GuildRaidRewardStatus"
+      },
+      {
+        "name": "RaidStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidStatus>"
+      },
+      {
+        "name": "RaidResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidResult>"
+      },
+      {
+        "name": "RaidProgress",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidProgress>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetLeaderboard",
+    "requestType": "Protos.GuildLeaderboardRequest",
+    "responseType": "Protos.GuildLeaderboardResponse",
+    "requestFields": [
+      {
+        "name": "Count",
+        "type": "System.Int32"
+      },
+      {
+        "name": "IncludePlayerGuild",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "LeaderboardId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildLeaderboardId>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Leaderboard",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildLeaderboard>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuildChallenges",
+    "requestType": "Protos.GetGuildChallengesRequest",
+    "responseType": "Protos.GetGuildChallengesResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "GuildTributeChallenge",
+        "type": "Protos.GuildTributeChallenge"
+      },
+      {
+        "name": "Challenge",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildChallenge>"
+      },
+      {
+        "name": "PreviewChallenge",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildChallenge>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetPlayerTributes",
+    "requestType": "Protos.GetPlayerTributesRequest",
+    "responseType": "Protos.GetPlayerTributesResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "PlayerTribute",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "CancelRaid",
+    "requestType": "Protos.CancelRaidRequest",
+    "responseType": "Protos.CancelRaidResponse",
+    "requestFields": [
+      {
+        "name": "RaidDefId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "RaidStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidStatus>"
+      },
+      {
+        "name": "RaidResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidResult>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetExchangeDonationRequests",
+    "requestType": "Protos.GetExchangeDonationRequestsRequest",
+    "responseType": "Protos.GetExchangeDonationRequestsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.ExchangeDonationStatus"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "CreateExchangeDonationRequest",
+    "requestType": "Protos.CreateExchangeDonationRequestRequest",
+    "responseType": "Protos.CreateExchangeDonationRequestResponse",
+    "requestFields": [
+      {
+        "name": "RequestedItem",
+        "type": "Protos.BucketItem"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.ExchangeDonationStatus"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "DonateToExchangeDonationRequest",
+    "requestType": "Protos.DonateToExchangeDonationRequestRequest",
+    "responseType": "Protos.DonateToExchangeDonationRequestResponse",
+    "requestFields": [
+      {
+        "name": "RequestId",
+        "type": "System.String"
+      },
+      {
+        "name": "Quantity",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.ExchangeDonationStatus"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "UpdateGuildRaidLaunchConfig",
+    "requestType": "Protos.UpdateGuildRaidLaunchConfigRequest",
+    "responseType": "Protos.UpdateGuildRaidLaunchConfigResponse",
+    "requestFields": [
+      {
+        "name": "AutoLaunchConfig",
+        "type": "Protos.GuildRaidLaunchConfig"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "GuildProfile",
+        "type": "Protos.GuildProfile"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "JoinGuildRaid",
+    "requestType": "Protos.JoinGuildRaidRequest",
+    "responseType": "Protos.JoinGuildRaidResponse",
+    "requestFields": [
+      {
+        "name": "CampaignMissionIdentifier",
+        "type": "Protos.CampaignElementIdentifier"
+      },
+      {
+        "name": "RaidId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "RaidStatus",
+        "type": "Protos.GuildRaidStatus"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetGuildEventStatus",
+    "requestType": "Protos.GetEventStatusRequest",
+    "responseType": "Protos.GetEventStatusResponse",
+    "requestFields": [
+      {
+        "name": "CachedUnitSnapshotMapId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryBattleResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleResult>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "ClaimImmediateReward",
+    "requestType": "Protos.GuildRaidClaimImmediateRewardRequest",
+    "responseType": "Protos.GuildRaidClaimImmediateRewardResponse",
+    "requestFields": [
+      {
+        "name": "RaidId",
+        "type": "System.String"
+      },
+      {
+        "name": "RegularImmediateRewardIndex",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.Int32>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "GuildRpc",
+    "operation": "GetConsolidatedGuild",
+    "requestType": "Protos.GetConsolidatedGuildRequest",
+    "responseType": "Protos.GetConsolidatedGuildResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Profile",
+        "type": "Protos.GuildProfile"
+      },
+      {
+        "name": "Member",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildMember>"
+      },
+      {
+        "name": "InviteStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildInviteStatus>"
+      },
+      {
+        "name": "RecentRaidResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidResult>"
+      },
+      {
+        "name": "RecentTerritoryWarResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarResult>"
+      },
+      {
+        "name": "LastRaidPointsSummary",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GuildRaidPointsSummary>"
+      },
+      {
+        "name": "RecentTerritoryBattleResult",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleResult>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "BattleStart",
+    "requestType": "Protos.BattleStartRequest",
+    "responseType": "Protos.BattleStartResponse",
+    "requestFields": [
+      {
+        "name": "CampaignMissionIdentifier",
+        "type": "Protos.CampaignElementIdentifier"
+      },
+      {
+        "name": "BattleSupportChosen",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerSquad",
+        "type": "Protos.Squad"
+      },
+      {
+        "name": "EventId",
+        "type": "System.String"
+      },
+      {
+        "name": "InstanceId",
+        "type": "System.String"
+      },
+      {
+        "name": "Type",
+        "type": "Protos.BattleType"
+      },
+      {
+        "name": "OpponentId",
+        "type": "System.String"
+      },
+      {
+        "name": "ZoneId",
+        "type": "System.String"
+      },
+      {
+        "name": "KnownCommandState",
+        "type": "Protos.TerritoryZoneCommandState"
+      },
+      {
+        "name": "TournamentMatchId",
+        "type": "System.String"
+      },
+      {
+        "name": "RaidModifierIndex",
+        "type": "System.Int32"
+      },
+      {
+        "name": "PlayerDatacronTelemetry",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DatacronAffixBattleTelemetry>"
+      },
+      {
+        "name": "OpponentDatacronTelemetry",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DatacronAffixBattleTelemetry>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "BattleData",
+        "type": "Protos.BattleData"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Protos.TerritoryWarStatus"
+      },
+      {
+        "name": "TournamentMatchStatus",
+        "type": "Protos.TerritoryTournamentMatchStatus"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "BattleFinish",
+    "requestType": "Protos.BattleFinishRequest",
+    "responseType": "Protos.BattleFinishResponse",
+    "requestFields": [
+      {
+        "name": "BattleState",
+        "type": "Protos.BattleState"
+      },
+      {
+        "name": "BattleOutcome",
+        "type": "Protos.BattleOutcome"
+      },
+      {
+        "name": "IsEditor",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "BattleTimedOut",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Type",
+        "type": "Protos.BattleType"
+      },
+      {
+        "name": "AppCrashRecovery",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "BattleStats",
+        "type": "Protos.BattleCriteriaStats"
+      },
+      {
+        "name": "Progress",
+        "type": "Protos.CampaignElementProgress"
+      },
+      {
+        "name": "SubmitResults",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "BattleRound",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BattleRound>"
+      },
+      {
+        "name": "BattleRecord",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BattleRecord>"
+      },
+      {
+        "name": "RaidScore",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BattleFinishRaidScore>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "UpdatedRoster",
+        "type": "Protos.Roster"
+      },
+      {
+        "name": "PlayerUpdate",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "PreventAllyRequest",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PushNotesPrompt",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PushNotesEnabledIncentive",
+        "type": "Protos.CurrencyItem"
+      },
+      {
+        "name": "RaidStatus",
+        "type": "Protos.GuildRaidStatus"
+      },
+      {
+        "name": "RaidResult",
+        "type": "Protos.GuildRaidResult"
+      },
+      {
+        "name": "GuildInventory",
+        "type": "Protos.GuildInventory"
+      },
+      {
+        "name": "GuildProgress",
+        "type": "Protos.GuildProgress"
+      },
+      {
+        "name": "PvpStatus",
+        "type": "Protos.LeaderboardStatus"
+      },
+      {
+        "name": "WarStatus",
+        "type": "Protos.WarStatus"
+      },
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Protos.TerritoryBattleStatus"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Protos.TerritoryWarStatus"
+      },
+      {
+        "name": "TournamentMatchStatus",
+        "type": "Protos.TerritoryTournamentMatchStatus"
+      },
+      {
+        "name": "TournamentEventId",
+        "type": "System.String"
+      },
+      {
+        "name": "ConquestNodeStatus",
+        "type": "Protos.ConquestNodeStatus"
+      },
+      {
+        "name": "ColiseumBossStatus",
+        "type": "Protos.ColiseumBossStatus"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      },
+      {
+        "name": "UnitStamina",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConquestUnitStamina>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "GetBattleSupport",
+    "requestType": "Protos.BattleSupportRequest",
+    "responseType": "Protos.BattleSupportResponse",
+    "requestFields": [
+      {
+        "name": "SquadType",
+        "type": "Protos.SquadType"
+      },
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "CampaignMissionIdentifier",
+        "type": "Protos.CampaignElementIdentifier"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "BattleSupport",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BattleSupport>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "GetEvents",
+    "requestType": "Protos.GetEventsRequest",
+    "responseType": "Protos.GetEventsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "GameEvent",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GameEvent>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "UpdateEventFeats",
+    "requestType": "Protos.UpdateEventFeatsRequest",
+    "responseType": "Protos.UpdateEventFeatsResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "ClaimWarChest",
+    "requestType": "Protos.ClaimWarChestRequest",
+    "responseType": "Protos.ClaimWarChestResponse",
+    "requestFields": [
+      {
+        "name": "WarId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerUpdate",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "WarStatus",
+        "type": "Protos.WarStatus"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "ResetWar",
+    "requestType": "Protos.ResetWarRequest",
+    "responseType": "Protos.ResetWarResponse",
+    "requestFields": [
+      {
+        "name": "WarId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "War",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.War>"
+      }
+    ]
+  },
+  {
+    "service": "BattleRpc",
+    "operation": "RedeemGrindTicketsMulti",
+    "requestType": "Protos.RedeemGrindTicketsMultiRequest",
+    "responseType": "Protos.RedeemGrindTicketsResponse",
+    "requestFields": [
+      {
+        "name": "Type",
+        "type": "Protos.BattleType"
+      },
+      {
+        "name": "GrindTicketRequest",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.RedeemGrindTicketsRequest>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerUpdate",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      },
+      {
+        "name": "WarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.WarStatus>"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "GetMetadata",
+    "requestType": "Protos.MetadataRequest",
+    "responseType": "Protos.MetadataResponse",
+    "requestFields": [
+      {
+        "name": "ClientSpecs",
+        "type": "Protos.ClientSpecs"
+      },
+      {
+        "name": "RequestType",
+        "type": "Protos.MetadataRequestType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "AssetVersion",
+        "type": "System.Int32"
+      },
+      {
+        "name": "AssetSubpath",
+        "type": "System.String"
+      },
+      {
+        "name": "TexFormat",
+        "type": "System.String"
+      },
+      {
+        "name": "ServerTimestamp",
+        "type": "System.Int64"
+      },
+      {
+        "name": "DebugMode",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "LatestLocalizationBundleVersion",
+        "type": "System.String"
+      },
+      {
+        "name": "LatestGamedataVersion",
+        "type": "System.String"
+      },
+      {
+        "name": "ResourceCacheMemoryLimit",
+        "type": "System.Int32"
+      },
+      {
+        "name": "GamedataRevision",
+        "type": "System.String"
+      },
+      {
+        "name": "ChannelServerEnabled",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "ChannelServerEndpoint",
+        "type": "System.String"
+      },
+      {
+        "name": "MonoExtraMemoryAllocationDivisor",
+        "type": "System.Int32"
+      },
+      {
+        "name": "QualityData",
+        "type": "Protos.ClientQualityData"
+      },
+      {
+        "name": "LatestLocalizationRevision",
+        "type": "System.String"
+      },
+      {
+        "name": "ServerVersion",
+        "type": "System.String"
+      },
+      {
+        "name": "EadpParameters",
+        "type": "Protos.EADPParameters"
+      },
+      {
+        "name": "LatestSegmentedContentVersion",
+        "type": "System.String"
+      },
+      {
+        "name": "AssetPath",
+        "type": "System.String"
+      },
+      {
+        "name": "Config",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConfigEntry>"
+      },
+      {
+        "name": "Endpoint",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.RpcEndpoint>"
+      },
+      {
+        "name": "ClientCache",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ClientCacheEntry>"
+      },
+      {
+        "name": "FeaturedCommand",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.FeaturedCommand>"
+      },
+      {
+        "name": "ServerProperty",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ServerProperty>"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "GetWebstoreSharedConstants",
+    "requestType": "Protos.WebstoreSharedConstantRequest",
+    "responseType": "Protos.WebstoreSharedConstantResponse",
+    "requestFields": [
+      {
+        "name": "GamedataVersion",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "EadpCheckoutUrl",
+        "type": "System.String"
+      },
+      {
+        "name": "EadpClientId",
+        "type": "System.String"
+      },
+      {
+        "name": "EadpClientBaseUrl",
+        "type": "System.String"
+      },
+      {
+        "name": "EadpEnv",
+        "type": "System.String"
+      },
+      {
+        "name": "TrackingMaterialEnabled",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "MtaApplicationId",
+        "type": "System.String"
+      },
+      {
+        "name": "MtaApplicationName",
+        "type": "System.String"
+      },
+      {
+        "name": "EadpGameId",
+        "type": "System.String"
+      },
+      {
+        "name": "IsResponseModified",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "GamedataVersion",
+        "type": "System.String"
+      },
+      {
+        "name": "Config",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConfigEntry>"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "GetPlayerSegmentedContentDetails",
+    "requestType": "Protos.SegmentedContentDetailsRequest",
+    "responseType": "Protos.SegmentedContentDetailsResponse",
+    "requestFields": [
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      },
+      {
+        "name": "ContentNameSpace",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Content",
+        "type": "Protos.SegmentedContent"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "GetSegmentedContentDetails",
+    "requestType": "Protos.SegmentedContentDetailsRequest",
+    "responseType": "Protos.SegmentedContentDetailsResponse",
+    "requestFields": [
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      },
+      {
+        "name": "ContentNameSpace",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Content",
+        "type": "Protos.SegmentedContent"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "GetNameSpaces",
+    "requestType": "Protos.NameSpacesRequest",
+    "responseType": "Protos.NameSpacesResponse",
+    "requestFields": [
+      {
+        "name": "OnlyCompatible",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "NameSpace",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "ContentRpc",
+    "operation": "ReportDeprecatedLocKeysUsed",
+    "requestType": "Protos.ReportDeprecatedLocKeysUsedRequest",
+    "responseType": "Protos.ReportDeprecatedLocKeysUsedResponse",
+    "requestFields": [
+      {
+        "name": "UsedDeprecatedKeys",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "CreateRoom",
+    "requestType": "Protos.CreateRoomRequest",
+    "responseType": "Protos.CreateRoomResponse",
+    "requestFields": [
+      {
+        "name": "Type",
+        "type": "Protos.RoomType"
+      },
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "MemberPlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Room",
+        "type": "Protos.RoomData"
+      },
+      {
+        "name": "BadInvite",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "UpdateRoom",
+    "requestType": "Protos.UpdateRoomRequest",
+    "responseType": "Protos.UpdateRoomResponse",
+    "requestFields": [
+      {
+        "name": "RoomId",
+        "type": "System.String"
+      },
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "Topic",
+        "type": "System.String"
+      },
+      {
+        "name": "AddedPlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Room",
+        "type": "Protos.RoomData"
+      },
+      {
+        "name": "BadInvite",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "LeaveRoom",
+    "requestType": "Protos.LeaveRoomRequest",
+    "responseType": "Protos.LeaveRoomResponse",
+    "requestFields": [
+      {
+        "name": "RoomId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "DeleteRoom",
+    "requestType": "Protos.DeleteRoomRequest",
+    "responseType": "Protos.DeleteRoomResponse",
+    "requestFields": [
+      {
+        "name": "RoomId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "ReportPlayer",
+    "requestType": "Protos.ReportPlayerRequest",
+    "responseType": "Protos.ReportPlayerResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventReportType",
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "GetRooms",
+    "requestType": "Protos.GetRoomsRequest",
+    "responseType": "Protos.GetRoomsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Room",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.RoomData>"
+      }
+    ]
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "SetInboxWhitelist",
+    "requestType": "Protos.SetInboxWhitelistRequest",
+    "responseType": "Protos.SetInboxWhitelistResponse",
+    "requestFields": [
+      {
+        "name": "Category",
+        "type": "Protos.ChatInboxWhitelistCategory"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "ChatManagementRpc",
+    "operation": "MutePlayer",
+    "requestType": "Protos.MutePlayerRequest",
+    "responseType": "Protos.MutePlayerResponse",
+    "requestFields": [
+      {
+        "name": "MutePlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "UnmutePlayerId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "CraftingRpc",
+    "operation": "Craft",
+    "requestType": "Protos.CraftItemRequest",
+    "responseType": "Protos.CraftItemResponse",
+    "requestFields": [
+      {
+        "name": "RecipeId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "CraftingRpc",
+    "operation": "CraftConversionItem",
+    "requestType": "Protos.CraftConversionItemRequest",
+    "responseType": "Protos.CraftItemResponse",
+    "requestFields": [
+      {
+        "name": "Output",
+        "type": "Protos.ConversionItemQuantified"
+      },
+      {
+        "name": "Consumable",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConversionItemQuantified>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetInitialData",
+    "requestType": "Protos.InitialDataRequest",
+    "responseType": "Protos.InitialDataResponse",
+    "requestFields": [
+      {
+        "name": "AppStart",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "Inventory",
+        "type": "Protos.Inventory"
+      },
+      {
+        "name": "Inbox",
+        "type": "Protos.Inbox"
+      },
+      {
+        "name": "Store",
+        "type": "Protos.Store"
+      },
+      {
+        "name": "PurchaseStats",
+        "type": "Protos.PurchasedInfo"
+      },
+      {
+        "name": "ChallengeResetTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "OnboardingCharacterSquad",
+        "type": "Protos.Squad"
+      },
+      {
+        "name": "OnboardingShipSquad",
+        "type": "Protos.Squad"
+      },
+      {
+        "name": "AllyList",
+        "type": "Protos.AllyList"
+      },
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      },
+      {
+        "name": "InviteStatus",
+        "type": "Protos.GuildInviteStatus"
+      },
+      {
+        "name": "UsingTutorialArenaOpponents",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PlayerPreference",
+        "type": "Protos.PlayerPreference"
+      },
+      {
+        "name": "IdentityToken",
+        "type": "System.String"
+      },
+      {
+        "name": "SelectedPlayerTitle",
+        "type": "Protos.PlayerTitle"
+      },
+      {
+        "name": "ChatDisabled",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "SelectedPlayerPortrait",
+        "type": "Protos.PlayerPortrait"
+      },
+      {
+        "name": "TimeZoneChangeStatus",
+        "type": "Protos.TimeZoneChangeStatus"
+      },
+      {
+        "name": "HighestLifetimeSeasonLeagueRank",
+        "type": "System.Int32"
+      },
+      {
+        "name": "GalacticPowerHighwatermark",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SkippedTutorial",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "RepromptEula",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "ConquestStatus",
+        "type": "Protos.ConquestStatus"
+      },
+      {
+        "name": "PlayerRating",
+        "type": "Protos.PlayerRating"
+      },
+      {
+        "name": "PendingModReroll",
+        "type": "Protos.StatMod"
+      },
+      {
+        "name": "RepromptAgeUpEula",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EpisodeStatus",
+        "type": "Protos.EpisodeStatus"
+      },
+      {
+        "name": "EraStatus",
+        "type": "Protos.EraStatus"
+      },
+      {
+        "name": "ColiseumParticipatedYesterday",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "ColiseumParticipatedToday",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "OverviewData",
+        "type": "Protos.OverviewData"
+      },
+      {
+        "name": "ContributionMinutesFromMidnightOffset",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SwrveAbVariants",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "ConfigOverride",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConfigEntry>"
+      },
+      {
+        "name": "GameEvent",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GameEvent>"
+      },
+      {
+        "name": "InterstitialMessage",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InterstitialMessage>"
+      },
+      {
+        "name": "ActiveMessage",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ContextualMessageGroup>"
+      },
+      {
+        "name": "DailyLogin",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DailyLogin>"
+      },
+      {
+        "name": "ChallengeProgress",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ChallengeProgress>"
+      },
+      {
+        "name": "CooldownStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.CooldownStatus>"
+      },
+      {
+        "name": "DailyActionCapStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.DailyActionCapStatus>"
+      },
+      {
+        "name": "OnboardingSocialPackUnitId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "War",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.War>"
+      },
+      {
+        "name": "SubscriptionStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SubscriptionStatus>"
+      },
+      {
+        "name": "PvpDailyRankRewardPreview",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.RankRewardPreview>"
+      },
+      {
+        "name": "ShipPvpDailyRankRewardPreview",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.RankRewardPreview>"
+      },
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryBattleStatus>"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryWarStatus>"
+      },
+      {
+        "name": "UnlockedPlayerTitle",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerTitle>"
+      },
+      {
+        "name": "TerritoryTournamentStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryTournamentEventStatus>"
+      },
+      {
+        "name": "SeasonStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SeasonStatus>"
+      },
+      {
+        "name": "UnlockedPlayerPortrait",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPortrait>"
+      },
+      {
+        "name": "EaAccountConnectIncentive",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.BucketItem>"
+      },
+      {
+        "name": "CampaignStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.CampaignStatusUpdateMessage>"
+      },
+      {
+        "name": "ScavengerLockedItemId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "CompletedEvent",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "TerritoryDefense",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.TerritoryDefense>"
+      },
+      {
+        "name": "Datacron",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Datacron>"
+      },
+      {
+        "name": "GiftRecipientCounts",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GiftRecipientCount>"
+      },
+      {
+        "name": "UnresolvedRecipientChoice",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.StoreTransactionRecipientChoiceOption>"
+      },
+      {
+        "name": "UmAttribute",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetStore",
+    "requestType": "Protos.StoreRequest",
+    "responseType": "Protos.StoreResponse",
+    "requestFields": [
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      },
+      {
+        "name": "CountryCode",
+        "type": "System.String"
+      },
+      {
+        "name": "CurrencyCode",
+        "type": "System.String"
+      },
+      {
+        "name": "ClientIpAddress",
+        "type": "System.String"
+      },
+      {
+        "name": "IncludeCouponDetails",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Store",
+        "type": "Protos.Store"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetPlayerPreview",
+    "requestType": "Protos.PlayerPreviewRequest",
+    "responseType": "Protos.PlayerPreviewResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "System.Int32"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetPlayerProfile",
+    "requestType": "Protos.PlayerProfileRequest",
+    "responseType": "Protos.PlayerProfileResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.String"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "System.Int32"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildId",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildName",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildLogoBackground",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildBannerColor",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildBannerLogo",
+        "type": "System.String"
+      },
+      {
+        "name": "SelectedPlayerTitle",
+        "type": "Protos.PlayerTitle"
+      },
+      {
+        "name": "GuildTypeId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastActivityTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "SelectedPlayerPortrait",
+        "type": "Protos.PlayerPortrait"
+      },
+      {
+        "name": "LifetimeSeasonScore",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerRating",
+        "type": "Protos.PlayerRating"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      },
+      {
+        "name": "LoanedUnitEraLevel",
+        "type": "System.Int32"
+      },
+      {
+        "name": "RosterUnit",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Unit>"
+      },
+      {
+        "name": "ProfileStat",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerProfileStat>"
+      },
+      {
+        "name": "PvpProfile",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPvpProfile>"
+      },
+      {
+        "name": "UnlockedPlayerTitle",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerTitle>"
+      },
+      {
+        "name": "UnlockedPlayerPortrait",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPortrait>"
+      },
+      {
+        "name": "SeasonStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SeasonStatus>"
+      },
+      {
+        "name": "Datacron",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Datacron>"
+      },
+      {
+        "name": "EraUnitStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EraUnitStatus>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetPlayerArenaProfile",
+    "requestType": "Protos.PlayerArenaProfileRequest",
+    "responseType": "Protos.PlayerArenaProfileResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerDetailsOnly",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "System.Int32"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LifetimeSeasonScore",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerRating",
+        "type": "Protos.PlayerRating"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      },
+      {
+        "name": "PvpProfile",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPvpProfile>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetPlayerArenaProfileDetailed",
+    "requestType": "Protos.PlayerProfileRequest",
+    "responseType": "Protos.PlayerProfileResponse",
+    "requestFields": [
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.String"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "Level",
+        "type": "System.Int32"
+      },
+      {
+        "name": "AllyCode",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildId",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildName",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildLogoBackground",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildBannerColor",
+        "type": "System.String"
+      },
+      {
+        "name": "GuildBannerLogo",
+        "type": "System.String"
+      },
+      {
+        "name": "SelectedPlayerTitle",
+        "type": "Protos.PlayerTitle"
+      },
+      {
+        "name": "GuildTypeId",
+        "type": "System.String"
+      },
+      {
+        "name": "LocalTimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastActivityTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "SelectedPlayerPortrait",
+        "type": "Protos.PlayerPortrait"
+      },
+      {
+        "name": "LifetimeSeasonScore",
+        "type": "System.Int64"
+      },
+      {
+        "name": "PlayerRating",
+        "type": "Protos.PlayerRating"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      },
+      {
+        "name": "LoanedUnitEraLevel",
+        "type": "System.Int32"
+      },
+      {
+        "name": "RosterUnit",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Unit>"
+      },
+      {
+        "name": "ProfileStat",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerProfileStat>"
+      },
+      {
+        "name": "PvpProfile",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPvpProfile>"
+      },
+      {
+        "name": "UnlockedPlayerTitle",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerTitle>"
+      },
+      {
+        "name": "UnlockedPlayerPortrait",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPortrait>"
+      },
+      {
+        "name": "SeasonStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SeasonStatus>"
+      },
+      {
+        "name": "Datacron",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.Datacron>"
+      },
+      {
+        "name": "EraUnitStatus",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EraUnitStatus>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "DisconnectEAAccount",
+    "requestType": "Protos.DisconnectEAAccountRequest",
+    "responseType": "Protos.DisconnectEAAccountResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "UpdatePlayer",
+    "requestType": "Protos.PlayerUpdateRequest",
+    "responseType": "Protos.PlayerUpdateResponse",
+    "requestFields": [
+      {
+        "name": "Name",
+        "type": "System.String"
+      },
+      {
+        "name": "EulaAccepted",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Age",
+        "type": "Protos.YearMonth"
+      },
+      {
+        "name": "PushNotesEnabled",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PassesCoppa",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "AgeUpEulaAccepted",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Adult",
+        "type": "System.Boolean"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "Ping",
+    "requestType": "Protos.PingRequest",
+    "responseType": "Protos.PingResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "SystemTime",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ExecuteCommand",
+    "requestType": "Protos.ExecuteCommandRequest",
+    "responseType": "Protos.ExecuteCommandResponse",
+    "requestFields": [
+      {
+        "name": "Command",
+        "type": "System.String"
+      },
+      {
+        "name": "Arguments",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Message",
+        "type": "System.String"
+      },
+      {
+        "name": "SuggestRestart",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "UpdatedRoster",
+        "type": "Protos.Roster"
+      },
+      {
+        "name": "AllyList",
+        "type": "Protos.AllyList"
+      },
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      },
+      {
+        "name": "TerritoryBattleStatus",
+        "type": "Protos.TerritoryBattleStatus"
+      },
+      {
+        "name": "TerritoryWarStatus",
+        "type": "Protos.TerritoryWarStatus"
+      },
+      {
+        "name": "TerritoryTournamentEventStatus",
+        "type": "Protos.TerritoryTournamentEventStatus"
+      },
+      {
+        "name": "ConquestStatus",
+        "type": "Protos.ConquestStatus"
+      },
+      {
+        "name": "EpisodeStatus",
+        "type": "Protos.EpisodeStatus"
+      },
+      {
+        "name": "EraStatus",
+        "type": "Protos.EraStatus"
+      },
+      {
+        "name": "ConfigOverride",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ConfigEntry>"
+      },
+      {
+        "name": "StoreItemPurchaseResetId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "DismissContextualMessage",
+    "requestType": "Protos.DismissContextualMessageRequest",
+    "responseType": "Protos.DismissContextualMessageResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "SellItem",
+    "requestType": "Protos.SellItemRequest",
+    "responseType": "Protos.SellItemResponse",
+    "requestFields": [
+      {
+        "name": "Item",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SellItem>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "UpdateInbox",
+    "requestType": "Protos.UpdateInboxRequest",
+    "responseType": "Protos.UpdateInboxResponse",
+    "requestFields": [
+      {
+        "name": "Action",
+        "type": "Protos.InboxAction"
+      },
+      {
+        "name": "EntitlementId",
+        "type": "System.Int64"
+      },
+      {
+        "name": "MessageType",
+        "type": "Protos.InboxMessageType"
+      },
+      {
+        "name": "MessageId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Ally",
+        "type": "Protos.Ally"
+      },
+      {
+        "name": "Guild",
+        "type": "Protos.Guild"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "RoomJoined",
+        "type": "Protos.RoomData"
+      },
+      {
+        "name": "Delta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ClaimDailyReward",
+    "requestType": "Protos.ClaimDailyRewardRequest",
+    "responseType": "Protos.ClaimDailyRewardResponse",
+    "requestFields": [
+      {
+        "name": "CurrentRewardIndex",
+        "type": "System.Int32"
+      },
+      {
+        "name": "Id",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "LevelUpDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "BulkClaimDailyReward",
+    "requestType": "Protos.BulkClaimDailyRewardRequest",
+    "responseType": "Protos.BulkClaimDailyRewardResponse",
+    "requestFields": [
+      {
+        "name": "DailyReward",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.ClaimDailyRewardRequest>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "LevelUpDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Id",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "CatchUpOnCalendar",
+    "requestType": "Protos.CatchUpCalendarRequest",
+    "responseType": "Protos.CatchUpCalendarResponse",
+    "requestFields": [
+      {
+        "name": "Id",
+        "type": "System.String"
+      },
+      {
+        "name": "RewardIndex",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Delta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      },
+      {
+        "name": "LevelUpDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "SkipTutorial",
+    "requestType": "Protos.SkipTutorialRequest",
+    "responseType": "Protos.SkipTutorialResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ClaimEnergyReward",
+    "requestType": "Protos.ClaimEnergyRewardRequest",
+    "responseType": "Protos.ClaimEnergyRewardResponse",
+    "requestFields": [
+      {
+        "name": "EnergyType",
+        "type": "Protos.EnergyType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ClaimAllEnergyRewards",
+    "requestType": "Protos.ClaimAllEnergyRewardsRequest",
+    "responseType": "Protos.ClaimAllEnergyRewardsResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "UpdatePlayerName",
+    "requestType": "Protos.UpdatePlayerNameRequest",
+    "responseType": "Protos.UpdatePlayerNameResponse",
+    "requestFields": [
+      {
+        "name": "NewName",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      },
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "UpdatePlayerPrefs",
+    "requestType": "Protos.UpdatePlayerPreferenceRequest",
+    "responseType": "Protos.UpdatePlayerPreferenceResponse",
+    "requestFields": [
+      {
+        "name": "CommandMessages",
+        "type": "Protos.CommandMessages"
+      },
+      {
+        "name": "UnitPref",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.UnitPref>"
+      },
+      {
+        "name": "ModRecommendationPref",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "DatacronFavoritePref",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "SetPlayerPref",
+    "requestType": "Protos.SetPlayerPrefRequest",
+    "responseType": "Protos.SetPlayerPrefResponse",
+    "requestFields": [
+      {
+        "name": "Entries",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPreferenceEntry>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetAccountLinkCode",
+    "requestType": "Protos.AccountLinkCodeRequest",
+    "responseType": "Protos.AccountLinkCodeResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "SourceLinkCode",
+        "type": "System.String"
+      },
+      {
+        "name": "ExpireTime",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ValidateAccountLinkCode",
+    "requestType": "Protos.ValidateAccountLinkCodeRequest",
+    "responseType": "Protos.ValidateAccountLinkCodeResponse",
+    "requestFields": [
+      {
+        "name": "SourceLinkCode",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SourcePlayerLevel",
+        "type": "System.Int32"
+      },
+      {
+        "name": "SourcePlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "ExpireTime",
+        "type": "System.Int64"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LinkAccount",
+    "requestType": "Protos.LinkAccountRequest",
+    "responseType": "Protos.LinkAccountResponse",
+    "requestFields": [
+      {
+        "name": "SourceLinkCode",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "SetPlayerTitle",
+    "requestType": "Protos.SetPlayerTitleRequest",
+    "responseType": "Protos.SetPlayerTitleResponse",
+    "requestFields": [
+      {
+        "name": "SelectedPlayerTitleId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ClearPlayerTitle",
+    "requestType": "Protos.ClearPlayerTitleRequest",
+    "responseType": "Protos.ClearPlayerTitleResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "SetPlayerPortrait",
+    "requestType": "Protos.SetPlayerPortraitRequest",
+    "responseType": "Protos.SetPlayerPortraitResponse",
+    "requestFields": [
+      {
+        "name": "SelectedPlayerPortraitId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ClearPlayerPortrait",
+    "requestType": "Protos.ClearPlayerPortraitRequest",
+    "responseType": "Protos.ClearPlayerPortraitResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "TimeZoneChange",
+    "requestType": "Protos.TimeZoneChangeRequest",
+    "responseType": "Protos.TimeZoneChangeResponse",
+    "requestFields": [
+      {
+        "name": "TimeZoneOffsetMinutes",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LockScavengerItem",
+    "requestType": "Protos.LockScavengerItemRequest",
+    "responseType": "Protos.LockScavengerItemResponse",
+    "requestFields": [
+      {
+        "name": "ClearLocks",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "RemoveLock",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      },
+      {
+        "name": "AddLock",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "ScavengerLockedItemId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "AcceptEula",
+    "requestType": "Protos.AcceptEulaRequest",
+    "responseType": "Protos.AcceptEulaResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "ForgetMe",
+    "requestType": "Protos.ForgetMeRequest",
+    "responseType": "Protos.ForgetMeResponse",
+    "requestFields": [],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LinkEAConnect",
+    "requestType": "Protos.LinkEAConnectRequest",
+    "responseType": "Protos.LinkEAConnectResponse",
+    "requestFields": [
+      {
+        "name": "Telephone",
+        "type": "System.String"
+      },
+      {
+        "name": "TelephoneCountry",
+        "type": "System.String"
+      },
+      {
+        "name": "Email",
+        "type": "System.String"
+      },
+      {
+        "name": "AcceptLanguage",
+        "type": "System.String"
+      },
+      {
+        "name": "DateOfBirth",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LinkEAConnectConfirm",
+    "requestType": "Protos.LinkEAConnectConfirmRequest",
+    "responseType": "Protos.LinkEAConnectConfirmResponse",
+    "requestFields": [
+      {
+        "name": "Telephone",
+        "type": "System.String"
+      },
+      {
+        "name": "TelephoneCountry",
+        "type": "System.String"
+      },
+      {
+        "name": "Email",
+        "type": "System.String"
+      },
+      {
+        "name": "Code",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LinkNewEAConnect",
+    "requestType": "Protos.LinkNewEAConnectRequest",
+    "responseType": "Protos.LinkEAConnectConfirmResponse",
+    "requestFields": [
+      {
+        "name": "AccessCode",
+        "type": "System.String"
+      },
+      {
+        "name": "AccessToken",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetNucleusPlayerPreview",
+    "requestType": "Protos.GetNucleusPlayerPreviewRequest",
+    "responseType": "Protos.GetNucleusPlayerPreviewResponse",
+    "requestFields": [
+      {
+        "name": "NucleusAccessToken",
+        "type": "System.String"
+      },
+      {
+        "name": "AccessToken",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerName",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerLevel",
+        "type": "System.Int32"
+      },
+      {
+        "name": "PlayerPortraitId",
+        "type": "System.String"
+      },
+      {
+        "name": "TerritoryTournamentLeagueId",
+        "type": "System.String"
+      },
+      {
+        "name": "PlayerId",
+        "type": "System.String"
+      },
+      {
+        "name": "NucleusId",
+        "type": "System.String"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "LinkNucleusAccount",
+    "requestType": "Protos.LinkNucleusAccountRequest",
+    "responseType": "Protos.LinkNucleusAccountResponse",
+    "requestFields": [
+      {
+        "name": "NucleusAccessToken",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetBatchNucleusPlayerPreview",
+    "requestType": "Protos.GetBatchNucleusPlayerPreviewRequest",
+    "responseType": "Protos.GetBatchNucleusPlayerPreviewResponse",
+    "requestFields": [
+      {
+        "name": "NucleusId",
+        "type": "Il2CppSystem.Collections.Generic.List`1<System.String>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "PlayerPreviews",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.GetNucleusPlayerPreviewResponse>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetPlayerPurchases",
+    "requestType": "Protos.PlayerPurchasesRequest",
+    "responseType": "Protos.PlayerPurchasesResponse",
+    "requestFields": [
+      {
+        "name": "LimitedPurchasesOnly",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Purchases",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.PlayerPurchase>"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "GetContextPlayer",
+    "requestType": "Protos.GetContextPlayerRequest",
+    "responseType": "Protos.GetContextPlayerResponse",
+    "requestFields": [],
+    "responseFields": [
+      {
+        "name": "Player",
+        "type": "Protos.Player"
+      }
+    ]
+  },
+  {
+    "service": "PlayerRpc",
+    "operation": "TrackFtueStep",
+    "requestType": "Protos.TrackFtueStepRequest",
+    "responseType": "Protos.TrackFtueStepResponse",
+    "requestFields": [
+      {
+        "name": "MessageGroupId",
+        "type": "System.String"
+      },
+      {
+        "name": "MessageStepId",
+        "type": "System.String"
+      },
+      {
+        "name": "Action",
+        "type": "Protos.FtueStepAction"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "SingularCampaignRpc",
+    "operation": "ProcessSingularCampaign",
+    "requestType": "Protos.SingularCampaignRequest",
+    "responseType": "Protos.SingularCampaignResponse",
+    "requestFields": [
+      {
+        "name": "Deferred",
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PassthroughParam",
+        "type": "System.String"
+      },
+      {
+        "name": "DeeplinkData",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "Status",
+        "type": "Protos.SingularCampaignStatus"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "TrainUnit",
+    "requestType": "Protos.TrainUnitRequest",
+    "responseType": "Protos.TrainUnitResponse",
+    "requestFields": [
+      {
+        "name": "ParentId",
+        "type": "System.String"
+      },
+      {
+        "name": "Material",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.CraftingMaterial>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "PromoteUnit",
+    "requestType": "Protos.PromoteUnitRequest",
+    "responseType": "Protos.PromoteUnitResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "CraftSkill",
+    "requestType": "Protos.CraftSkillRequest",
+    "responseType": "Protos.CraftSkillResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "SkillId",
+        "type": "System.String"
+      },
+      {
+        "name": "SkillTier",
+        "type": "System.Int32"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "SlotEquipment",
+    "requestType": "Protos.SlotEquipmentRequest",
+    "responseType": "Protos.SlotEquipmentResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "Equipment",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.EquipmentSlot>"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "TierUpUnit",
+    "requestType": "Protos.TierUpUnitRequest",
+    "responseType": "Protos.TierUpUnitResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "Tier",
+        "type": "Protos.UnitTier"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "SaveSquad",
+    "requestType": "Protos.SaveSquadRequest",
+    "responseType": "Protos.SaveSquadResponse",
+    "requestFields": [
+      {
+        "name": "PlayerSquad",
+        "type": "Protos.Squad"
+      },
+      {
+        "name": "EventId",
+        "type": "System.String"
+      },
+      {
+        "name": "InstanceId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SquadExpireTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "SquadSaveTime",
+        "type": "System.Int64"
+      },
+      {
+        "name": "InventoryDelta",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.InventoryDelta>"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "GetSquadPresets",
+    "requestType": "Protos.GetSquadPresetsRequest",
+    "responseType": "Protos.GetSquadPresetsResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SquadPresetTab",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SquadPresetTab>"
+      },
+      {
+        "name": "FleetPresetTab",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SquadPresetTab>"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "SaveSquadPreset",
+    "requestType": "Protos.SaveSquadPresetRequest",
+    "responseType": "Protos.SaveSquadPresetResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "UpdatedSquadPreset",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.SquadPreset>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "MoveSquadPreset",
+    "requestType": "Protos.MoveSquadPresetRequest",
+    "responseType": "Protos.MoveSquadPresetResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "SourceTabId",
+        "type": "System.String"
+      },
+      {
+        "name": "SourceIndex",
+        "type": "System.Int32"
+      },
+      {
+        "name": "DestTabId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "AddSquadPresetTab",
+    "requestType": "Protos.AddSquadPresetTabRequest",
+    "responseType": "Protos.AddSquadPresetTabResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "TabName",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SquadPresetTabAdded",
+        "type": "Protos.SquadPresetTab"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "RenameSquadPresetTab",
+    "requestType": "Protos.RenameSquadPresetTabRequest",
+    "responseType": "Protos.RenameSquadPresetTabResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "TabName",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "UpdateSquadPresetTab",
+    "requestType": "Protos.UpdateSquadPresetTabRequest",
+    "responseType": "Protos.UpdateSquadPresetTabResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "TabId",
+        "type": "System.String"
+      },
+      {
+        "name": "TabName",
+        "type": "System.String"
+      },
+      {
+        "name": "TabUnique",
+        "type": "System.Boolean"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "DeleteSquadPresetTab",
+    "requestType": "Protos.DeleteSquadPresetTabRequest",
+    "responseType": "Protos.DeleteSquadPresetTabResponse",
+    "requestFields": [
+      {
+        "name": "CombatType",
+        "type": "Protos.CombatType"
+      },
+      {
+        "name": "TabId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "UpdateUnitPrefs",
+    "requestType": "Protos.UpdateUnitPrefRequest",
+    "responseType": "Protos.UpdateUnitPrefResponse",
+    "requestFields": [
+      {
+        "name": "UnitPref",
+        "type": "Il2CppSystem.Collections.Generic.List`1<Protos.UnitPref>"
+      }
+    ],
+    "responseFields": []
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "PromoteRelic",
+    "requestType": "Protos.PromoteRelicRequest",
+    "responseType": "Protos.PromoteRelicResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "TargetTier",
+        "type": "Protos.RelicTier"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "UnitRpc",
+    "operation": "PurchaseAbilityUnlock",
+    "requestType": "Protos.PurchaseAbilityUnlockRequest",
+    "responseType": "Protos.PurchaseAbilityUnlockResponse",
+    "requestFields": [
+      {
+        "name": "UnitId",
+        "type": "System.String"
+      },
+      {
+        "name": "AbilityId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "InventoryDelta",
+        "type": "Protos.InventoryDelta"
+      }
+    ]
+  },
+  {
+    "service": "SeasonRpc",
+    "operation": "GetSeasonStatus",
+    "requestType": "Protos.GetSeasonStatusRequest",
+    "responseType": "Protos.GetSeasonStatusResponse",
+    "requestFields": [
+      {
+        "name": "SeasonId",
+        "type": "System.String"
+      },
+      {
+        "name": "EventInstanceId",
+        "type": "System.String"
+      }
+    ],
+    "responseFields": [
+      {
+        "name": "SeasonStatus",
+        "type": "Protos.SeasonStatus"
+      }
+    ]
+  }
+]

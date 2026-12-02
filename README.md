@@ -1,5 +1,11 @@
 # SWGOH Agent for CachyOS (Steam + Proton)
 
+## BepInEx inspector: Windows i Linux
+
+Uputstvo za BepInEx, kompajliranje C# dodatka, Python bridge i GitHub workflow:
+[Instalacija na Windows-u i Linux-u](docs/INSTALL_WINDOWS_LINUX.md).
+Izvorni kod dodatka: [`inspector/`](inspector/). Ostatak ovog README-a opisuje stariji bot za upravljanje preko ekrana.
+
 Conservative starter project for 1920x1080 KDE Wayland. It does **not** ship game UI templates because those must be captured from your actual game screen. It starts in dry-run and will not click anything by default.
 
 ## 1. System packages

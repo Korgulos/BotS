@@ -169,7 +169,15 @@ def collect(local, base, key, session, outbox):
         except (httpx.HTTPError, RuntimeError):
             continue
         if topic == "territory" and not data.get("available"):
-            continue
+            # Map statistics can arrive before GetGuild supplies a roster.
+            # The cloud projection can build rows from the observed stat players.
+            runs = [
+                run for run in data.get("runs", [])
+                if run.get("statsObservedAt") and (run.get("stats") or {}).get("items")
+            ]
+            if not runs:
+                continue
+            data = {**data, "available": True, "members": [], "runs": runs}
         if topic == "shipments" and not data.get("available"):
             continue
         if topic == "inbox" and not data.get("captured"):

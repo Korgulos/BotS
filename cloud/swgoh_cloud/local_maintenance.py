@@ -8,7 +8,9 @@ from .local_session import private_read,private_write,game_running
 
 def tick(config_path,client_factory=httpx.Client,running=game_running):
     cfg=private_read(config_path);url=cfg['cloud_url'].rstrip('/');parts=urlparse(url)
-    if parts.scheme!='https' or parts.hostname!='swgoh-inspector-cloud.onrender.com' or parts.path or parts.query or parts.fragment:raise ValueError('Unexpected cloud destination')
+    remote=parts.scheme=='https' and parts.hostname=='swgoh-inspector-cloud.onrender.com' and parts.port in (None,443)
+    local=parts.scheme=='http' and parts.hostname=='127.0.0.1' and parts.port==18183
+    if not (remote or local) or parts.username or parts.password or parts.path or parts.query or parts.fragment:raise ValueError('Unexpected cloud destination')
     folder=Path(config_path).parent;lock=os.open(folder/'maintenance.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

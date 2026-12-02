@@ -1,0 +1,15 @@
+[Unit]
+Description=SWGoH private Tailscale database tunnel
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/korgulos/Documents/Python/BotS
+ExecStart=/home/korgulos/Documents/Python/BotS/work/tailscale/tailscale_1.104.4_amd64/tailscaled --tun=userspace-networking --state=/home/korgulos/Documents/Python/BotS/cloud/.state/tailscale/local.state --socket=/home/korgulos/Documents/Python/BotS/cloud/.state/tailscale/local.sock --statedir=/home/korgulos/Documents/Python/BotS/cloud/.state/tailscale
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

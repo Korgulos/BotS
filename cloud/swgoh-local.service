@@ -1,0 +1,16 @@
+[Unit]
+Description=SWGoH local PostgreSQL and API
+
+[Service]
+Type=simple
+WorkingDirectory=/home/korgulos/Documents/Python/BotS
+Environment=PYTHONPATH=/home/korgulos/Documents/Python/BotS/cloud
+ExecStart=/home/korgulos/Documents/Python/BotS/work/cloud-pg-venv/bin/python -m swgoh_cloud.local_postgres serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+KillSignal=SIGINT
+UMask=0077
+
+[Install]
+WantedBy=default.target
