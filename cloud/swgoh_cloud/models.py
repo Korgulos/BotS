@@ -14,7 +14,7 @@ OPERATIONS = {
     "TerritoryRpc": {"GetTerritoryMapStatuses", "GetMapStats"},
     "Inspector": {"Snapshot"},
 }
-TOPICS = {"shipments", "inbox", "guild", "energy", "inventory", "territory"}
+TOPICS = {"shipments", "inbox", "guild", "energy", "inventory", "territory", "roster"}
 SECRET_KEYS = {"authorization", "cookie", "setcookie", "password", "identitytoken", "accesstoken", "refreshtoken", "sessiontoken", "requesttoken", "apikey", "inspectorKey".lower(), "headers", "rawdata", "rawbody", "requestenvelope", "serializedpayload", "claimreference"}
 
 

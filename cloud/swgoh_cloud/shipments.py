@@ -61,9 +61,13 @@ def refresh(engine,who,client_factory=httpx.Client):
         with engine.begin() as c:
             ingest(c,{'account_id':who['account_id'],'source_id':s['_sourceId']},IngestBatch(events=[event]))
         from .inventory import projection as inventory_projection,save
-        try:save(engine,{'account_id':who['account_id'],'source_id':s['_sourceId'],'session':session_id(s)},inventory_projection(payload))
+        inventory_refreshed=False
+        try:
+            save(engine,{'account_id':who['account_id'],'source_id':s['_sourceId'],'session':session_id(s)},inventory_projection(payload))
+            inventory_refreshed=True
         except Exception:pass # Shipment refresh is already committed; inventory is best effort.
-        return {'state':'ok','offers':sum(len(b['items']) for b in document['offers']['shipments'])}
+        return {'state':'ok','offers':sum(len(b['items']) for b in document['offers']['shipments']),
+                'inventory_refreshed':inventory_refreshed}
     except Exception:raise HTTPException(409,'Ponude nisu očitane. Sačuvani podaci su zadržani; proveri EA prijavu.')
 
 def install(app,engine,controller):

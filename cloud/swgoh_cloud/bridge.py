@@ -224,7 +224,7 @@ def collect(local, base, key, session, outbox):
         observations.append((session, "rpc:"+str(identifier), service, operation, metadata, payload, topic, row.get("firstSeen")))
     for observation in observations:
         outbox.record(*observation)
-    for topic,path in (("shipments","/api/shipments"),("inbox","/api/inbox"),("energy","/api/energy"),("inventory","/api/inventory"),("territory","/api/territory")):
+    for topic,path in (("shipments","/api/shipments"),("inbox","/api/inbox"),("energy","/api/energy"),("inventory","/api/inventory"),("territory","/api/territory"),("roster","/api/roster")):
         try:
             data = get(path)
         except (httpx.HTTPError, RuntimeError):
@@ -246,6 +246,13 @@ def collect(local, base, key, session, outbox):
         if topic == "inventory":
             if not data.get("available") or not isinstance(data.get("inventory"),dict):continue
             data={**data["inventory"],"needsRefresh":data.get("needsRefresh",False)}
+        if topic == "roster":
+            if not data.get("available") or not isinstance(data.get("units"),list) or not data["units"]:
+                continue
+            # Keep changes plus a daily checkpoint when a long-running game session is unchanged.
+            captured = utc()
+            outbox.record(session,"snapshot:roster:"+captured[:10],"Inspector","Snapshot",{},data,topic,captured)
+            continue
         # Keep original capture time inside payload; transport polling time is not server freshness.
         data.pop("readAt",None)
         outbox.record(session,"snapshot:"+topic,"Inspector","Snapshot",{},data,topic,data.get("observedAt") if topic in {"inventory","territory"} else None)

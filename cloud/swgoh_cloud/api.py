@@ -220,6 +220,15 @@ def create_app(settings: Settings, engine=None):
             return [dict(r) for r in conn.execute(select(db.snapshots).where(
                 db.snapshots.c.account_id == who["account_id"]).order_by(db.snapshots.c.observed_at.desc()).limit(32)).mappings()]
 
+    @app.get("/v1/roster/history")
+    def roster_history(who=Depends(reader)):
+        events = db.events.c
+        query = select(events.id, events.observed_at).where(
+            events.account_id == who["account_id"], events.topic == "roster"
+        ).order_by(events.observed_at.desc(), events.id).limit(30)
+        with engine.connect() as conn:
+            return [dict(row) for row in conn.execute(query).mappings()]
+
     from .territory import install as install_territory
     install_territory(app, engine, reader)
     from .public_territory import install as install_public_territory

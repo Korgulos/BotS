@@ -6,3 +6,7 @@
 #offer-rows td:last-child{position:sticky;right:0;background:#fff;box-shadow:-5px 0 8px -6px #899485;z-index:1}#offer-rows .buy-button{white-space:normal;min-width:100px;max-width:140px}
 
 .tb-bottom-scroll{position:fixed;bottom:0;z-index:90;overflow-x:scroll;overflow-y:hidden;height:24px;background:#e6ede7;border:1px solid #a8b9ad;box-shadow:0 -3px 12px #172c2926;scrollbar-color:#537b63 #e6ede7;scrollbar-width:auto}.tb-bottom-scroll[hidden]{display:none}.tb-bottom-scroll>div{height:1px}.tb-bottom-scroll::-webkit-scrollbar{height:20px}.tb-bottom-scroll::-webkit-scrollbar-thumb{background:#537b63;border:3px solid #e6ede7;border-radius:10px}
+
+.roster-filters label{display:grid;gap:5px;flex:0 1 auto;font-size:12px;color:var(--muted)}
+.roster-filters input[type=number]{min-width:0;width:7rem}
+.roster-filters select{max-width:min(22rem,75vw)}

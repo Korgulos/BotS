@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>new Intl.NumberFormat('sr-Latn').format(x??0), time=x=>x?new Date(x).toLocaleString('sr-Latn',{dateStyle:'short',timeStyle:'short'}):'Nije snimljeno';
-const labels={overview:'Pregled naloga',shipments:'Prodavnice',inventory:'Inventar',inbox:'Inbox i energija',rpc:'RPC aktivnosti',guild:'Gild i borbe'};
+const labels={overview:'Pregled naloga',roster:'Roster',shipments:'Prodavnice',inventory:'Inventar',inbox:'Inbox i energija',rpc:'RPC aktivnosti',guild:'Gild i borbe'};
 const shops={SHIPMENTPVE:'Osnovna prodavnica',SHIPMENTPVP:'Arena',SHIPMENTCANTINA:'Cantina',SHIPMENTPREMIUM:'Premium',SHIPMENTSHIPPVP:'Fleet arena',SHIPMENTSHIPWAR:'Galactic War',SHIPMENTMOD:'Modovi',SHIPMENTGUILD:'Gild',SHIPMENTEVENT:'Event'};
 const currencies={GRIND:'Credits',PREMIUM:'Crystals',SHIP_GRIND:'Fleet credits',PVP_CURRENCY:'Arena tokeni',PVP_SHIP_CURRENCY:'Fleet tokeni'};
 let token='',view='overview',state={snapshots:[],events:[],battles:[],members:[],purchases:{can_purchase:false,commands:[],bridges:[]}},busy=false,generation=0,shopPage=0,eventOffset=0,eventsMore=false;
@@ -16,33 +16,276 @@ const displayOffers=()=>offers().filter(i=>!isMod(i)||goodMod(i));
 const offerName=i=>isMod(i)&&goodMod(i)?'5★ mod · Speed +'+num(i.reward.mod.secondaries.find(s=>s.stat==='SPEED'&&s.value>0).value):(i.reward?.definition||'Nepoznat predmet');
 const messages=()=>latest('inbox')?.payload?.inbox?.messages||[];
 const energy=()=>latest('energy')?.payload?.rewards||[];
-function clear(){clearTimeout(autoRefreshTimer);lastRefreshAt=0;token='';generation++;state={snapshots:[],events:[],battles:[],members:[],purchases:{can_purchase:false,commands:[],bridges:[]}};$('#app').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('#detail-body').textContent='';$('#detail').close();closePurchase();$('#key').value='';$('#key-file').value='';$('#error').hidden=true;}
-async function api(path){const r=await fetch(path,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error'});if(r.status===401||r.status===403){clear();throw Error('Ključ nije važeći ili nema dozvolu za pregled. Unesi read token.');}if(!r.ok)throw Error('API trenutno nije dostupan ('+r.status+'). Pokušaj ponovo.');return r.json();}
-async function refresh(){if(!token||busy)return;busy=true;const id=generation;$('#refresh').disabled=true;try{const data=await Promise.all([api('/v1/snapshots'),api('/v1/events?limit=100'),api('/v1/battles'),api('/v1/guild/members'),api('/v1/purchases'),view==='guild'?api('/v1/territory/phases'):Promise.resolve(state.territory||[]),view==='guild'?api('/v1/territory/collection'):Promise.resolve(state.territoryCollection||{}),['inbox','guild'].includes(view)?api('/v1/maintenance/status'):Promise.resolve(state.maintenance||{})]);if(id!==generation)return;state={snapshots:data[0],events:data[1],battles:data[2],members:data[3],purchases:data[4],territory:data[5],territoryCollection:data[6],maintenance:data[7]};lastRefreshAt=Date.now();scheduleAutoRefresh();eventOffset=0;eventsMore=data[1].length===100;$('#error').hidden=true;$('#app').hidden=false;$('#login').hidden=true;render();}catch(e){if(token&&!$('#app').hidden){$('#error').textContent=e.message;$('#error').hidden=false;}else{$('#login-error').textContent=e.message;}}finally{busy=false;$('#refresh').disabled=false;}}
+function clear(){rosterComparison=null;rosterComparisonId='';rosterFilters.search='';rosterFilters.category='';$('#sync-result').hidden=true;clearTimeout(autoRefreshTimer);lastRefreshAt=0;token='';generation++;state={snapshots:[],events:[],battles:[],members:[],purchases:{can_purchase:false,commands:[],bridges:[]}};$('#app').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('#detail-body').textContent='';$('#detail').close();closePurchase();$('#key').value='';$('#key-file').value='';$('#error').hidden=true;}
+async function api(path){const id=generation;const r=await fetch(path,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error'});if(r.status===401||r.status===403){if(id===generation)clear();throw Error('Ključ nije važeći ili nema dozvolu za pregled. Unesi read token.');}if(!r.ok)throw Error('API trenutno nije dostupan ('+r.status+'). Pokušaj ponovo.');return r.json();}
+const panelReads = [
+ ['snapshots', '/v1/snapshots', 'Snimci modula'],
+ ['events', '/v1/events?limit=100', 'RPC aktivnosti'],
+ ['battles', '/v1/battles', 'Borbe'],
+ ['members', '/v1/guild/members', 'Članovi gilda'],
+ ['purchases', '/v1/purchases', 'Status pristupa i kupovine'],
+ ['territory', '/v1/territory/phases', 'TB faze'],
+ ['territoryCollection', '/v1/territory/collection', 'Status TB očitavanja'],
+ ['maintenance', '/v1/maintenance/status', 'Status satnog servisa'],
+ ['rosterHistory', '/v1/roster/history', 'Istorija rostera'],
+];
+const serverReads = {
+ shipments: ['/v1/shipments/refresh', 'Prodavnice', '#shipments-refresh'],
+ inventory: ['/v1/inventory/refresh', 'Inventar', '#inventory-refresh'],
+ territory: ['/v1/territory/collect', 'Territory Battles', '#tb-server-read'],
+};
+
+async function refreshServerModules(mode, id, errors) {
+ const updated = [];
+ const read = async key => {
+  const [path, label] = serverReads[key];
+  try {
+   const data = await purchasePost(path);
+   if (key === 'territory' && data.status?.state !== 'ok') {
+    throw Error('Serversko TB očitavanje nije uspelo (' + (data.status?.state || 'bez potvrde') + ').');
+   }
+   updated.push(label);
+   if (key === 'shipments' && data.inventory_refreshed) updated.push(serverReads.inventory[1]);
+  } catch (error) {
+   errors.push(label + ' — ' + error.message);
+  }
+ };
+ if (mode !== 'sync') {
+  await read(mode);
+  return updated;
+ }
+ const access = state.purchases;
+ if (!access.can_purchase) return updated;
+ const online = access.bridges.some(b => b.online && Date.now() - Date.parse(b.last_seen) < 60000);
+ if (online) return updated;
+ if (access.direct?.available) {
+  await read('shipments');
+  if (id !== generation) return updated;
+  if (!updated.includes(serverReads.inventory[1])) await read('inventory');
+ }
+ // TB can use its own configured session independently of the store session.
+ if (id === generation) await read('territory');
+ return updated;
+}
+
+async function refresh(mode = 'panel') {
+ if (!token || busy) return;
+ busy = true;
+ const id = generation;
+ const button = $('#refresh'), result = $('#sync-result');
+ const moduleButton = serverReads[mode] && $(serverReads[mode][2]);
+ const originalLabel = moduleButton?.textContent;
+ const errors = [];
+ let updated = [];
+ button.disabled = true;
+ if (moduleButton) {
+  moduleButton.disabled = true;
+  moduleButton.textContent = 'Učitavanje…';
+ }
+ if (mode === 'sync') {
+  button.textContent = 'Sinhronizujem…';
+  result.hidden = false;
+  result.textContent = 'Učitavanje podataka…';
+ }
+ try {
+  if (mode !== 'panel') updated = await refreshServerModules(mode, id, errors);
+  if (id !== generation) return;
+  const reads = await Promise.allSettled(panelReads.map(([, path]) => api(path)));
+  if (id !== generation) return;
+  reads.forEach((read, index) => {
+   const [key, , label] = panelReads[index];
+   if (read.status === 'rejected') {
+    errors.push(label + ' — ' + read.reason.message);
+    return;
+   }
+   state[key] = read.value;
+   if (key === 'events') {
+    eventOffset = 0;
+    eventsMore = read.value.length === 100;
+   }
+  });
+  if (reads.every(read => read.status === 'rejected')) throw Error(errors.join(' · '));
+  lastRefreshAt = Date.now();
+  scheduleAutoRefresh();
+  $('#app').hidden = false;
+  $('#login').hidden = true;
+  render();
+  $('#error').textContent = errors.join(' · ');
+  $('#error').hidden = !errors.length;
+  if (mode === 'sync') {
+   result.textContent = updated.length
+    ? 'Serverski očitano · ' + updated.join(', ')
+    : 'Učitani sačuvani podaci panela.';
+   if (errors.length) result.textContent += ' Neka očitavanja nisu uspela.';
+  }
+ } catch (error) {
+  if (id !== generation) return;
+  const target = $('#app').hidden ? $('#login-error') : $('#error');
+  target.textContent = error.message;
+  target.hidden = false;
+  if (mode === 'sync') result.textContent = 'Osvežavanje panela nije uspelo.';
+ } finally {
+  busy = false;
+  button.disabled = false;
+  button.textContent = 'Sinhronizuj';
+  if (moduleButton) {
+   moduleButton.disabled = false;
+   moduleButton.textContent = originalLabel;
+  }
+ }
+}
+function moduleSources() {
+ const stamp = topic => {
+  const row = state.snapshots.find(s => s.topic === topic && s.payload?.available !== false &&
+   (topic !== 'inbox' || s.payload?.captured !== false));
+  return row?.payload?.observedAt || row?.observed_at;
+ };
+ const mostRecent = values => Math.max(0, ...values.map(value => Date.parse(value)).filter(Number.isFinite));
+ const territory = mostRecent([stamp('territory'), state.territoryCollection?.last_success,
+  ...(state.territory || []).map(row => row.observed_at)]);
+ return [
+  ['Prodavnice', stamp('shipments')],
+  ['Inventar', stamp('inventory'), inventorySnap()?.payload?.needsRefresh],
+  ['Roster', stamp('roster')],
+  ['Inbox', stamp('inbox')],
+  ['Bonus energija', stamp('energy')],
+  ['Gild', stamp('guild')],
+  ['Territory Battles', territory],
+  ['Borbe', mostRecent(state.battles.map(row => row.observed_at))],
+  ['RPC aktivnosti', mostRecent(state.events.filter(row => row.metadata?.state !== 'reading').map(row => row.observed_at))],
+ ];
+}
+function sourceRows() {
+ return moduleSources().map(([label, at, stale]) => {
+  const recorded = Boolean(at && Number.isFinite(new Date(at).getTime()));
+  return `<div class="source-row"><div>${label}<small>${esc(recorded ? time(at) : 'Nije očitano')}</small></div>${badge(stale ? 'Potrebno osvežiti' : recorded ? 'Snimljeno' : 'Čeka se', stale || !recorded ? 'gray' : '')}</div>`;
+ }).join('');
+}
+
+const rosterFilters = {search:'', kind:'', category:'', stars:'', gear:'', relic:'', speed:'', sort:'power'};
+let rosterComparison = null, rosterComparisonId = '';
+const rosterKey = unit => unit.kind + ':' + unit.id;
+
+function rosterRows(units, filters) {
+ const query = filters.search.trim().toLocaleLowerCase('sr-Latn');
+ const minimums = ['stars', 'gear', 'relic', 'speed'];
+ return units.filter(unit =>
+  (!query || [unit.name, unit.id].some(value => value?.toLocaleLowerCase('sr-Latn').includes(query))) &&
+  (!filters.kind || unit.kind === filters.kind) &&
+  (!filters.category || unit.categories?.some(category => category.id === filters.category)) &&
+  minimums.every(key => filters[key] === '' || (Number.isFinite(unit[key]) && unit[key] >= Number(filters[key])))
+ ).sort((a, b) => {
+  const byName = () => (a.name || a.id).localeCompare(b.name || b.id, 'sr-Latn');
+  if (filters.sort === 'name') return byName();
+  return (b[filters.sort] ?? -Infinity) - (a[filters.sort] ?? -Infinity) || byName();
+ });
+}
+
+function rosterView() {
+ const current = latest('roster');
+ const units = current?.payload?.units || [];
+ if (!units.length) return empty('Roster još nije očitan', 'Pokreni igru sa ažuriranim inspectorom i bridge-om, zatim izaberi Sinhronizuj.');
+ const options = (entries, value) => entries.map(([key, name]) =>
+  `<option value="${esc(key)}" ${key === value ? 'selected' : ''}>${esc(name)}</option>`).join('');
+ const categories = new Map();
+ units.forEach(unit => unit.categories?.forEach(category => categories.set(category.id, category.name)));
+ const categoryOptions = [...categories].sort((a, b) => a[1].localeCompare(b[1], 'sr-Latn'));
+ const history = (state.rosterHistory || []).filter(row => row.id !== current.event_id)
+  .map(row => [row.id, time(row.observed_at)]);
+ return `<div class="card"><div class="card-head"><h2>Likovi i brodovi</h2>
+ <small>Poslednji snimak · ${esc(time(current.observed_at))}</small></div>
+ <div class="card-body">
+ <div class="toolbar roster-filters">
+ <label>Pretraga<input id="roster-search" type="search" placeholder="Naziv ili ID jedinice" value="${esc(rosterFilters.search)}"></label>
+ <label>Tip<select data-roster-filter="kind">${options([['','Sve jedinice'],['character','Likovi'],['ship','Brodovi']], rosterFilters.kind)}</select></label>
+ <label>Frakcija ili oznaka<select data-roster-filter="category">${options([['','Sve'],...categoryOptions], rosterFilters.category)}</select></label>
+ <label>Redosled<select data-roster-filter="sort">${options([['power','Najveći GP'],['speed','Najveća brzina'],['stars','Najviše zvezdica'],['name','Naziv']], rosterFilters.sort)}</select></label>
+ </div><div class="toolbar roster-filters">
+ ${[['stars','Zvezdice od',1,7],['gear','Gear od',1,13],['relic','Relic od',0,50],['speed','Brzina od',1,9999]].map(([key,label,min,max]) =>
+  `<label>${label}<input type="number" data-roster-filter="${key}" min="${min}" max="${max}" value="${esc(rosterFilters[key])}"></label>`).join('')}
+ <label>Uporedi sa snimkom<select id="roster-compare">${options([['','Bez poređenja'],...history], rosterComparisonId)}</select></label>
+ </div><p id="roster-count" class="results" aria-live="polite"></p><p id="roster-error" class="error" role="alert" hidden></p>
+ </div></div><div class="card"><div class="table-wrap"><table><thead><tr>
+ <th>Jedinica</th><th>Tip</th><th>Nivo</th><th>★</th><th>Gear</th><th>Relic</th><th>GP</th><th>Brzina</th><th>Modovi</th><th>Frakcije i oznake</th>
+ </tr></thead><tbody id="roster-rows"></tbody></table></div></div>`;
+}
+
+function renderRosterRows() {
+ const target = $('#roster-rows');
+ if (!target) return;
+ const units = latest('roster')?.payload?.units || [];
+ const rows = rosterRows(units, rosterFilters);
+ const old = new Map((rosterComparison?.units || []).map(unit => [rosterKey(unit), unit]));
+ const cell = (unit, key) => {
+  if (!Number.isFinite(unit[key])) return '—';
+  const before = old.get(rosterKey(unit))?.[key];
+  const delta = unit[key] - before;
+  return num(unit[key]) + (Number.isFinite(before) && delta !== 0
+   ? `<small> (${delta > 0 ? '+' : ''}${num(delta)})</small>` : '');
+ };
+ $('#roster-count').textContent = num(rows.length) + ' od ' + num(units.length) + ' jedinica';
+ target.innerHTML = rows.map(unit => `<tr>
+ <td><strong>${esc(unit.name || unit.id)}</strong>${rosterComparison && !old.has(rosterKey(unit)) ? ' <small>Nova</small>' : ''}</td>
+ <td>${unit.kind === 'ship' ? 'Brod' : 'Lik'}</td>
+ ${['level','stars','gear','relic','power','speed','modCount'].map(key => `<td>${cell(unit, key)}</td>`).join('')}
+ <td>${esc(unit.categories?.map(category => category.name).join(', ') || '—')}</td>
+ </tr>`).join('') || '<tr><td colspan="10">Nema jedinica za odabrane filtere.</td></tr>';
+}
+
+document.addEventListener('input', event => {
+ const field = event.target;
+ const key = field.id === 'roster-search' ? 'search' : field.dataset.rosterFilter;
+ if (!key) return;
+ rosterFilters[key] = field.value;
+ renderRosterRows();
+});
+
+document.addEventListener('change', async event => {
+ if (event.target.id !== 'roster-compare') return;
+ const id = rosterComparisonId = event.target.value;
+ const account = generation;
+ rosterComparison = null;
+ $('#roster-error').hidden = true;
+ renderRosterRows();
+ if (!id) return;
+ try {
+  const row = await api('/v1/events/' + encodeURIComponent(id));
+  if (generation !== account || rosterComparisonId !== id || row.topic !== 'roster') return;
+  rosterComparison = row.payload;
+  renderRosterRows();
+ } catch (error) {
+  if (generation !== account || rosterComparisonId !== id) return;
+  const status = $('#roster-error');
+  if (status) {
+   status.textContent = error.message;
+   status.hidden = false;
+  }
+ }
+});
 function freshness(){const times=[...state.snapshots.map(s=>s.observed_at),...state.events.map(s=>s.received_at||s.observed_at)].filter(Boolean);const last=times.length?Math.max(...times.map(x=>new Date(x).getTime())):0;const stale=!last||Date.now()-last>90000;$('#sync-status').textContent=last?(stale?'● Sačuvani snimak':'● Nedavno primljeni podaci'):'● Čekam inspector';$('#sync-status').classList.toggle('stale',stale);$('#sync-time').textContent=last?'Poslednji prijem · '+time(last):'Pokreni igru i lokalni bridge';}
 function empty(title,text){return `<div class="empty"><span>◇</span><strong>${esc(title)}</strong><p>${esc(text)}</p></div>`;}
 function stat(label,value,sub,icon){return `<div class="stat"><div class="stat-top">${label}<span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub}</small></div>`;}
 function badge(text,kind=''){return `<span class="badge ${kind}">${esc(text)}</span>`;}
 function eventRows(rows){return rows.map(e=>`<tr><td><strong>${esc(e.operation)}</strong><span class="shop-name">${esc(e.service)}</span></td><td>${e.metadata?.status===200?badge('200 · OK'):badge(e.metadata?.state||'Snimak','gray')}</td><td class="mono">${num(e.metadata?.responseBytes||0)} B</td><td>${esc(time(e.observed_at))}</td><td><button class="detail-button" data-event="${esc(e.id)}">Detalji ↗</button></td></tr>`).join('');}
 function eventTable(rows){return rows.length?`<div class="table-wrap"><table><thead><tr><th>RPC OPERACIJA</th><th>STANJE</th><th>ODGOVOR</th><th>UOČENO</th><th></th></tr></thead><tbody>${eventRows(rows)}</tbody></table></div>`:empty('Još nema RPC aktivnosti','Pokreni igru i bridge. Ovde će se pojaviti podržani pozivi koje inspector uoči.');}
-function overview(){const all=displayOffers(),inb=latest('inbox'),ship=latest('shipments');return `<div class="welcome"><div><p class="eyebrow">DOBRO DOŠAO NAZAD</p><h2>Tvoj nalog, pod kontrolom.</h2><p>Pregledaj ponude i prati šta igra razmenjuje sa serverom.</p></div><span class="emblem">✧</span></div><div class="stats">${stat('Ponude u snimku',num(all.length),num(boards().length)+' prodavnica','▦')}${stat('Poruke u inboxu',inb?num(messages().length):'—',inb?'Sačuvani inbox snimak':'Čeka se početni snimak','▤')}${stat('RPC zapisi',num(state.events.length)+(eventsMore?'+':''),'Poslednji učitani zapisi','⇄')}${stat('Članovi gilda',latest('guild')?num(state.members.length):'—',latest('guild')?'Iz odgovora GetGuild':'Otvori gild u igri','♧')}</div><div class="grid"><div><div class="card"><div class="card-head"><h2>Poslednje aktivnosti</h2><button class="text-button" data-go="rpc">Sve aktivnosti ↗</button></div>${eventTable(state.events.slice(0,7))}</div></div><div><div class="card"><div class="card-head"><h2>Izvori podataka</h2>${badge('SQL')}</div><div class="card-body">${['shipments','inbox','energy','guild'].map(t=>`<div class="source-row"><div>${({shipments:'Prodavnice',inbox:'Inbox',energy:'Bonus energija',guild:'Gild'})[t]}<small>${esc(time(latest(t)?.payload?.observedAt||latest(t)?.observed_at))}</small></div>${badge(latest(t)?'Snimljeno':'Čeka se',latest(t)?'':'gray')}</div>`).join('')}</div><div class="note">Novo očitavanje panela ne osvežava podatke u igri. Za sveže snimke potrebni su pokrenuta igra i bridge.</div></div><div class="card"><div class="card-head"><h2>Kontrola akcija</h2>${badge('Pregled','gray')}</div><div class="card-body"><p class="muted">Kupovina zahteva control ključ i tvoju potvrdu cene. Sve podržane prodavnice i valute osim kristala podržavaju direktnu sesiju dok je igra ugašena. Inbox Claim je dostupan uz potvrdu; plaćeni refresh je blokiran. Crystals su blokirani.</p><button class="text-button" data-go="shipments">Pogledaj prodavnice ↗</button></div></div></div></div>`;}
+function overview(){const all=displayOffers(),inb=latest('inbox'),ship=latest('shipments');return `<div class="welcome"><div><p class="eyebrow">DOBRO DOŠAO NAZAD</p><h2>Tvoj nalog, pod kontrolom.</h2><p>Pregledaj ponude i prati šta igra razmenjuje sa serverom.</p></div><span class="emblem">✧</span></div><div class="stats">${stat('Ponude u snimku',num(all.length),num(boards().length)+' prodavnica','▦')}${stat('Poruke u inboxu',inb?num(messages().length):'—',inb?'Sačuvani inbox snimak':'Čeka se početni snimak','▤')}${stat('RPC zapisi',num(state.events.length)+(eventsMore?'+':''),'Poslednji učitani zapisi','⇄')}${stat('Članovi gilda',latest('guild')?num(state.members.length):'—',latest('guild')?'Iz odgovora GetGuild':'Otvori gild u igri','♧')}</div><div class="grid"><div><div class="card"><div class="card-head"><h2>Poslednje aktivnosti</h2><button class="text-button" data-go="rpc">Sve aktivnosti ↗</button></div>${eventTable(state.events.slice(0,7))}</div></div><div><div class="card"><div class="card-head"><h2>Izvori podataka</h2>${badge('SQL')}</div><div class="card-body">${sourceRows()}</div><div class="note">Vreme pokazuje poslednji uspešno sačuvan podatak za svaki modul. Inbox, bonus energija i gild koriste sačuvane snimke iz svojih izvora. Serversko očitavanje prodavnica, inventara i TB koristi control ključ i dostupnu sesiju dok je igra ugašena.</div></div><div class="card"><div class="card-head"><h2>Kontrola akcija</h2>${badge('Pregled','gray')}</div><div class="card-body"><p class="muted">Kupovina zahteva control ključ i tvoju potvrdu cene. Sve podržane prodavnice i valute osim kristala podržavaju direktnu sesiju dok je igra ugašena. Inbox Claim je dostupan uz potvrdu; plaćeni refresh je blokiran. Crystals su blokirani.</p><button class="text-button" data-go="shipments">Pogledaj prodavnice ↗</button></div></div></div></div>`;}
 function shopView(){const all=offers();if(!latest('shipments'))return `<div class="card"><div class="card-body"><button class="secondary" id="shipments-refresh" ${state.purchases.can_purchase?'':'disabled'}>Osveži ponude sa servera</button></div></div>`+empty('Čekamo listu prodavnica','Učitaj ponude sa servera uz povezanu EA sesiju i ugašenu igru.');return `<div class="card"><div class="card-head"><h2>Kupovine</h2><button class="secondary" id="shipments-refresh" ${state.purchases.can_purchase?'':'disabled'}>Osveži ponude sa servera</button>${badge(state.purchases.can_purchase?'Control pristup':'Samo pregled',state.purchases.can_purchase?'':'gray')}</div><div id="purchase-history"></div></div><div class="toolbar"><input id="offer-search" type="search" placeholder="Pretraži definiciju ili ID predmeta…" aria-label="Pretraga ponuda" value="${esc(filters.search)}"><select id="shop-filter" aria-label="Prodavnica"><option value="">Sve prodavnice (${boards().length})</option>${boards().map(b=>`<option value="${esc(b.type)}" ${b.type===filters.shop?'selected':''}>${esc(shops[b.type]||b.type)}</option>`).join('')}</select><select id="currency-filter" aria-label="Valuta"><option value="">Sve valute</option>${[...new Set(all.map(i=>i.cost?.definition).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}" ${c===filters.currency?'selected':''}>${esc(currencies[c]||c)}</option>`).join('')}</select><label class="filter-check"><input id="available-filter" type="checkbox" ${filters.available?'checked':''}> Samo nekupljeno</label></div><p id="offer-count" class="results"></p><div class="card"><div class="table-wrap"><table><thead><tr><th>PREDMET / PRODAVNICA</th><th>KOLIČINA</th><th>CENA</th><th>U INVENTARU</th><th>OSVEŽAVANJE</th><th>STANJE</th><th></th></tr></thead><tbody id="offer-rows"></tbody></table></div><div id="shop-pages" class="paginator"></div></div><p class="tiny">Cene i dostupnost su iz sačuvanog snimka. Vreme osvežavanja je serverski timestamp prikazan u lokalnoj zoni. Kupovina je moguća samo nakon provere i tvoje posebne potvrde.</p>`;}
 function renderOffers(){let rows=displayOffers().filter(i=>(!filters.shop||i.shop===filters.shop)&&(!filters.currency||i.cost?.definition===filters.currency)&&(!filters.available||!i.purchased)&&(!filters.search||((i.reward?.definition||'')+' '+(i.itemId||'')+' '+i.shop).toLowerCase().includes(filters.search.toLowerCase())));const pages=Math.max(1,Math.ceil(rows.length/40));shopPage=Math.min(shopPage,pages-1);$('#offer-count').textContent=num(rows.length)+' ponuda · Modovi: samo 5★ + Speed sekundarni · '+num(offers().filter(i=>isMod(i)&&!goodMod(i)).length)+' skrivenih/nepotvrđenih · Snimak: '+time(latest('shipments')?.payload?.observedAt||latest('shipments')?.observed_at);$('#offer-rows').innerHTML=rows.slice(shopPage*40,(shopPage+1)*40).map(i=>`<tr><td><strong>${esc(offerName(i))}</strong><span class="shop-name">${esc(shops[i.shop]||i.shop)} ${isMod(i)?esc(i.reward.definition)+' · ':''}<span class="shop-id">· ${esc(i.itemId)}</span></span></td><td>${esc(num(i.reward?.minQuantity))}</td><td><strong class="${i.cost?.definition==='PREMIUM'?'highlight':''}">${esc(num(i.cost?.minQuantity))}</strong> ${esc(currencies[i.cost?.definition]||i.cost?.definition)} ${i.cost?.definition==='PREMIUM'?badge('Crystals','danger'):''}</td><td title="${esc(inventoryStamp(i.source_id))}"><strong>${esc(ownedText(i))}</strong></td><td>${esc(Number(i.refresh)>0?time(Number(i.refresh)*1000):'—')}</td><td>${badge(i.purchased?'Kupljeno':'U ponudi',i.purchased?'gray':'')}</td><td>${canBuy(i)?`<button class="secondary buy-button" data-buy="${i.ordinal}">${directBuy(i)&&!liveBridge(i.source_id)?'Direktno · proveri cenu':'Proveri cenu'} ↗</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Nema ponuda za odabrane filtere.</td></tr>';$('#shop-pages').innerHTML=`<button class="secondary" data-page="-1" ${shopPage===0?'disabled':''}>← Prethodna</button><span>${shopPage+1} / ${pages}</span><button class="secondary" data-page="1" ${shopPage>=pages-1?'disabled':''}>Sledeća →</button>`;}
 function energyTime(r,key){const raw=r[key];if(!raw)return '—';return r.TimeKind==='Utc'?time(raw.replace(' ','T')+'Z'):raw+' (zona nije potvrđena)';}
 function inboxView(){const snap=latest('inbox');return `${maintenanceMarkup()}<div class="card"><div class="card-head"><h2>Automatsko preuzimanje kroz igru</h2><label class="filter-check"><input id="inbox-auto" type="checkbox" ${state.purchases.inbox_auto?.enabled?'checked':''} ${!state.purchases.can_purchase?'disabled':''}> Podržane inbox nagrade</label></div><div class="note">${state.purchases.inbox_auto?.enabled?'Uključeno':'Isključeno'} · Preuzimaju se samo mapirane nagrade sa potvrđenim prilozima. Potrebni su pokrenuta igra i bridge. Posebne poruke i nejasni ishodi se ne ponavljaju. Kupovine i dalje traže tvoju potvrdu.</div></div><div class="card"><div class="card-head"><h2>Poruke u inboxu</h2>${badge(snap?num(messages().length)+' poruka':'Čeka se','gray')}</div>${!snap?empty('Inbox još nije snimljen','Potreban je odgovor GetInitialData nakon pokretanja igre.'):!messages().length?empty('Inbox je prazan','U poslednjem snimku nema poruka. Novi podaci stižu kroz inspector ili satni servis.'):messages().map((m,i)=>`<div class="message"><h3>${esc(m.subjectKey||m.SubjectKey||m.type||'Poruka '+(i+1))}</h3><p>${esc(m.type)} · ${(m.attachments||[]).length} priloga</p><button class="detail-button" data-message="${i}">Pregled priloga ↗</button> ${state.purchases.can_purchase&&liveBridge(snap.source_id)&&supportedInbox(m)?`<button class="secondary" data-inbox-claim="${i}">Proveri Claim ↗</button>`:'<small>Claim nije dostupan za ovaj tip poruke ili bez povezanog control pristupa.</small>'}</div>`).join('')}<div class="note">Inbox snimljen: ${esc(time(snap?.payload?.observedAt||snap?.observed_at))}. Ručno preuzimanje preko igre traži proveru i potvrdu; lokalni satni servis automatski preuzima mapirane nagrade. Dismiss nije dostupan.</div></div><div class="card"><div class="card-head"><h2>Bonus energija</h2><small>Prozori iz kontrolera igre</small></div>${energy().length?`<div class="energy-grid">${energy().map(r=>`<div class="energy-card">${badge(r.Type)}<strong>+${esc(r.Amount)}</strong>${badge(r.Claimable?'Dostupno u snimku':'Nije dostupno u snimku',r.Claimable?'':'gray')}<p>Od ${esc(energyTime(r,'Start'))}<br>Do ${esc(energyTime(r,'End'))}</p></div>`).join('')}</div>`:latest('energy')?.payload?.availabilityKnown===false?empty('Provera preko servera','Satni servis šalje ClaimAllEnergyRewards. Server proverava dostupnost besplatne energije; sledeći prozor nije poznat iz ovog odgovora.'):empty('Nema zabeleženih prozora','Inspector još nema podatke o bonus energiji.')}<div class="note">Prozori su stanje u trenutku snimanja. Lokalni satni servis preuzima dostupnu besplatnu energiju dok je igra ugašena.</div></div>`;}
 function rpcView(){return `<div class="toolbar"><input id="rpc-search" type="search" placeholder="Filtriraj servis ili operaciju…" aria-label="Pretraga RPC poziva" value="${esc(filters.rpc)}"></div><p class="results">${state.events.length} učitanih zapisa · od najnovijeg ka starijem</p><div class="card" id="rpc-table">${eventTable(state.events.filter(e=>(e.service+'.'+e.operation).toLowerCase().includes(filters.rpc.toLowerCase())))}</div>${eventsMore?'<button class="secondary" id="more-events">Učitaj starije zapise</button>':''}<p class="tiny">Prikaz sadrži podržane pozive koje je inspector uočio. Brzi ili odsečeni zahtevi mogu nedostajati.</p>`;}
 function guildView(){return `${tbCollectionMarkup()}<div class="card"><div class="card-body" id="tb-report">${tbMarkup(state.territory||[],tbSelectedRun,tbSelectedPhase,tbAllColumns)}</div></div><div class="card"><div class="card-head"><h2>Članovi gilda</h2>${badge(state.members.length+' snimljeno','gray')}</div>${state.members.length?`<div class="table-wrap"><table><thead><tr><th>ČLAN</th><th>ULOGA</th><th>NIVO</th><th>GALAKTIČKA SNAGA</th></tr></thead><tbody>${state.members.map(m=>`<tr><td><strong>${esc(m.name)}</strong></td><td>${esc(m.role)}</td><td>${esc(m.level)}</td><td>${esc(m.galactic_power?num(m.galactic_power):'—')}</td></tr>`).join('')}</tbody></table></div>`:empty('Čekamo podatke o gildu','Otvori gild u igri da inspector uhvati odgovor GuildRpc.GetGuild.')}</div><div class="card"><div class="card-head"><h2>Zabeležene borbe</h2><small>Start / Finish zapisi</small></div>${state.battles.length?`<div class="table-wrap"><table><thead><tr><th>TIP / FAZA</th><th>ISHOD</th><th>ZAPISI</th><th>VREME</th><th></th></tr></thead><tbody>${state.battles.map(b=>`<tr><td>${esc(b.battle_type)}<span class="shop-name">${esc(b.phase)}</span></td><td>${badge(b.outcome||'—')}</td><td>${num(b.records_shown)} / ${num(b.record_count)} ${b.truncated?badge('Skraćeno','warn'):''}</td><td>${esc(time(b.observed_at))}</td><td><button class="detail-button" data-event="${esc(b.event_id)}">Detalji ↗</button></td></tr>`).join('')}</tbody></table></div>`:empty('Još nema snimljenih borbi','BattleStart i BattleFinish će se pojaviti kada ih inspector uhvati.')}<div class="note">Start i Finish prikazani su kao pojedinačni zapisi. Panel ne pretpostavlja da isti seed znači istu borbu.</div></div>`;}
-function render(){freshness();$('#page-title').textContent=labels[view];$('#nav-offers').textContent=num(displayOffers().length);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#content').innerHTML=({overview,shipments:shopView,inventory:inventoryView,inbox:inboxView,rpc:rpcView,guild:guildView})[view]();if(view==='shipments'&&latest('shipments')){renderOffers();renderPurchaseHistory();}if(view==='inbox')renderInboxHistory();if(view==='inventory')renderInventoryRows();}
+function render(){freshness();$('#page-title').textContent=labels[view];$('#nav-offers').textContent=num(displayOffers().length);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#content').innerHTML=({overview,roster:rosterView,shipments:shopView,inventory:inventoryView,inbox:inboxView,rpc:rpcView,guild:guildView})[view]();if(view==='shipments'&&latest('shipments')){renderOffers();renderPurchaseHistory();}if(view==='inbox')renderInboxHistory();if(view==='inventory')renderInventoryRows();if(view==='roster')renderRosterRows();}
 async function showEvent(id){$('#detail-title').textContent='RPC zapis';$('#detail-body').textContent='Učitavanje…';$('#detail').showModal();const g=generation;try{const e=await api('/v1/events/'+encodeURIComponent(id));if(g!==generation)return;$('#detail-title').textContent=e.service+'.'+e.operation;$('#detail-body').textContent=JSON.stringify({operation:e.service+'.'+e.operation,observedAt:e.observed_at,receivedAt:e.received_at,revision:e.revision,metadata:e.metadata,payload:e.payload},null,2);}catch(e){if(g===generation)$('#detail-body').textContent=e.message;}}
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;token=$('#key').value.trim();$('#key').value='';$('#login-error').textContent='';$('#connect').disabled=true;await refresh();$('#connect').disabled=false;});
 $('#key-file').addEventListener('change',async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>16384)throw Error('Fajl je prevelik. Izaberi reader.local.json.');const data=JSON.parse(await file.text());if(typeof (data.control_token||data.read_token)!=='string'||(data.control_token||data.read_token).length<32)throw Error('Fajl ne sadrži read ili control token.');$('#key').value=data.control_token||data.read_token;$('#login-form').requestSubmit();}catch(e){$('#login-error').textContent=e.message;}finally{$('#key-file').value='';}});
-$('#logout').addEventListener('click',clear);$('#logout-top').addEventListener('click',clear);$('#refresh').addEventListener('click',refresh);$('#close-detail').addEventListener('click',()=>{$('#detail').close();$('#detail-body').textContent='';});
+$('#logout').addEventListener('click',clear);$('#logout-top').addEventListener('click',clear);$('#refresh').addEventListener('click',()=>refresh('sync'));$('#close-detail').addEventListener('click',()=>{$('#detail').close();$('#detail-body').textContent='';});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const next=b.dataset.view||b.dataset.go;if(next){view=next;render();if(next==='guild')refresh();}if(b.dataset.page){shopPage+=Number(b.dataset.page);renderOffers();}if(b.dataset.event)showEvent(b.dataset.event);if(b.dataset.message!==undefined){$('#detail-title').textContent='Inbox poruka';$('#detail-body').textContent=JSON.stringify(messages()[Number(b.dataset.message)],null,2);$('#detail').showModal();}if(b.id==='more-events'){b.disabled=true;const g=generation;try{const rows=await api('/v1/events?limit=100&offset='+(eventOffset+100));if(g!==generation)return;eventOffset+=100;state.events.push(...rows);eventsMore=rows.length===100;render();}catch(e){$('#error').textContent=e.message;$('#error').hidden=false;}finally{b.disabled=false;}}});
 document.addEventListener('input',e=>{if(e.target.id==='offer-search'){filters.search=e.target.value;shopPage=0;renderOffers();}if(e.target.id==='rpc-search'){filters.rpc=e.target.value;$('#rpc-table').innerHTML=eventTable(state.events.filter(r=>(r.service+'.'+r.operation).toLowerCase().includes(filters.rpc.toLowerCase())));}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='shop-filter')filters.shop=t.value;else if(t.id==='currency-filter')filters.currency=t.value;else if(t.id==='available-filter')filters.available=t.checked;else return;shopPage=0;renderOffers();});
 $('#timezone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
 function scheduleAutoRefresh(delay=AUTO_REFRESH_MS){clearTimeout(autoRefreshTimer);autoRefreshTimer=setTimeout(autoRefresh,delay);}
-function autoRefresh(){if(!token)return;const remaining=AUTO_REFRESH_MS-(Date.now()-lastRefreshAt);if(remaining>0){scheduleAutoRefresh(remaining);return;}if(!$('#auto').checked||document.hidden||busy||$('#detail').open||$('#purchase-dialog').open||['offer-search','rpc-search'].includes(document.activeElement?.id)){scheduleAutoRefresh(60000);return;}scheduleAutoRefresh();refresh();}
+function autoRefresh(){if(!token)return;const remaining=AUTO_REFRESH_MS-(Date.now()-lastRefreshAt);if(remaining>0){scheduleAutoRefresh(remaining);return;}if(!$('#auto').checked||document.hidden||busy||$('#detail').open||$('#purchase-dialog').open||(['offer-search','rpc-search','roster-search'].includes(document.activeElement?.id)||document.activeElement?.dataset?.rosterFilter)){scheduleAutoRefresh(60000);return;}scheduleAutoRefresh();refresh();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh();});
 
 let activePurchase=null,purchaseBusy=false,purchaseCloseTimer=null,closeOnSuccess=null;
@@ -77,18 +320,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-inbo
 function supportedInbox(m){const t=String(m.type).replaceAll("_","");return ["RANKREWARD","RANKREWARDS","TERRITORYTOURNAMENTDAILYRANKREWARD"].includes(t)||({TERRITORYTOURNAMENTMATCHREWARD:"TERRITORYTOURNAMENT_REWARD_NO_CHANGE_FIRST_SUBJECT_KEY",PARAMETERIZED:"RAID_REWARD_SUBJECT_KEY",GUILDRANKEDREWARD:"GUILD_CHALLENGE_REWARD_SUBJECT_KEY",TERRITORYWARCOMPLETEREWARD:"TERRITORY_WAR_SECOND_PLACE_SUBJECT_KEY"})[t]===m.subjectKey&&typeof m.subjectKey==="string";}
 
 const inventoryTypes={CURRENCY:'Valute',MATERIAL:'Materijali i fragmenti',EQUIPMENT:'Oprema',UNIT:'Jedinice',STATMOD:'Modovi'};
-let inventoryPage=0,inventorySearch='',inventoryType='',inventoryBusy=false;
+let inventoryPage=0,inventorySearch='',inventoryType='';
 function inventorySnap(source){return state.snapshots.find(s=>s.topic==='inventory'&&(!source||s.source_id===source));}
 function inventoryStamp(source){const s=inventorySnap(source);return s?'Inventar očitan: '+time(s.payload.observedAt||s.observed_at)+(s.payload.needsRefresh?' · Potrebno novo očitavanje':''):'Inventar nije očitan';}
 function resourceKey(kind,definition){kind=String(kind||'').replaceAll('_','');definition=String(definition||'');if(kind==='STATMOD')definition=definition.split(':STATMOD_')[0];if(kind==='UNIT')definition=definition.split(':')[0];return kind+'|'+definition;}
 function ownedText(i){const s=inventorySnap(i.source_id),p=s?.payload,kind=String(i.reward?.type||'').replaceAll('_','');if(!p?.available||!p.completeTypes?.includes(kind))return '—';const key=resourceKey(kind,i.reward?.definition),row=p.items?.find(r=>resourceKey(r.type,r.definition)===key);const quantity=row?.quantity||'0';return (p.needsRefresh?'~ ':'')+inventoryNumber(quantity);}
 function inventoryNumber(q){try{return new Intl.NumberFormat('sr-Latn').format(BigInt(q));}catch{return '—';}}
 function resourceName(r){if(r.type==='CURRENCY')return currencies[r.definition]||r.definition;if(r.type==='MATERIAL'&&r.definition.startsWith('unitshard_'))return 'Fragmenti · '+r.definition.slice(10);return r.definition;}
-function inventoryView(){const s=inventorySnap(),p=s?.payload;return `<div class="card"><div class="card-head"><h2>Resursi naloga</h2><button class="secondary" id="inventory-refresh" ${inventoryBusy||!state.purchases.can_purchase||!state.purchases.direct?.available?'disabled':''}>${inventoryBusy?'Očitavanje…':'Osveži inventar sa servera'}</button></div><div class="note">${p?esc(inventoryStamp()):'Inventar još nije očitan. Za prvo očitavanje koristi povezanu direktnu sesiju ili pokreni igru sa inspectorom 0.26.0.'} Količine su stanje iz snimka. Oprema i materijali prikazuju raspoložive zalihe; jedinice i modovi su grupisani po definiciji, a modovi uključuju opremljene i neopremljene.</div></div><div class="toolbar"><input id="inventory-search" type="search" aria-label="Pretraga inventara" placeholder="Pretraži resurs ili definiciju…" value="${esc(inventorySearch)}"><select id="inventory-type" aria-label="Kategorija inventara"><option value="">Sve kategorije</option>${Object.entries(inventoryTypes).map(([k,v])=>`<option value="${k}" ${inventoryType===k?'selected':''}>${v}</option>`).join('')}</select></div><p id="inventory-count" class="results"></p><div class="card"><div class="table-wrap"><table><thead><tr><th>RESURS / DEFINICIJA</th><th>KATEGORIJA</th><th>KOLIČINA</th><th>BONUS</th></tr></thead><tbody id="inventory-rows"></tbody></table></div><div id="inventory-pages" class="paginator"></div></div><p class="tiny">Isti resursi povezani su sa kolonom „U inventaru“ u prodavnicama. Crtica znači da taj tip resursa nije očitan; nula je prikazana samo za potpuno očitanu kategoriju.</p>`;}
+function inventoryView(){const s=inventorySnap(),p=s?.payload;return `<div class="card"><div class="card-head"><h2>Resursi naloga</h2><button class="secondary" id="inventory-refresh" ${!state.purchases.can_purchase||!state.purchases.direct?.available?'disabled':''}>Osveži inventar sa servera</button></div><div class="note">${p?esc(inventoryStamp()):'Inventar još nije očitan. Za prvo očitavanje koristi povezanu direktnu sesiju ili pokreni igru sa inspectorom 0.26.0.'} Količine su stanje iz snimka. Oprema i materijali prikazuju raspoložive zalihe; jedinice i modovi su grupisani po definiciji, a modovi uključuju opremljene i neopremljene.</div></div><div class="toolbar"><input id="inventory-search" type="search" aria-label="Pretraga inventara" placeholder="Pretraži resurs ili definiciju…" value="${esc(inventorySearch)}"><select id="inventory-type" aria-label="Kategorija inventara"><option value="">Sve kategorije</option>${Object.entries(inventoryTypes).map(([k,v])=>`<option value="${k}" ${inventoryType===k?'selected':''}>${v}</option>`).join('')}</select></div><p id="inventory-count" class="results"></p><div class="card"><div class="table-wrap"><table><thead><tr><th>RESURS / DEFINICIJA</th><th>KATEGORIJA</th><th>KOLIČINA</th><th>BONUS</th></tr></thead><tbody id="inventory-rows"></tbody></table></div><div id="inventory-pages" class="paginator"></div></div><p class="tiny">Isti resursi povezani su sa kolonom „U inventaru“ u prodavnicama. Crtica znači da taj tip resursa nije očitan; nula je prikazana samo za potpuno očitanu kategoriju.</p>`;}
 function renderInventoryRows(){const p=inventorySnap()?.payload;const rows=(p?.items||[]).filter(r=>(!inventoryType||r.type===inventoryType)&&(!inventorySearch||(r.definition+' '+resourceName(r)).toLowerCase().includes(inventorySearch.toLowerCase())));const pages=Math.max(1,Math.ceil(rows.length/50));inventoryPage=Math.min(inventoryPage,pages-1);$('#inventory-count').textContent=num(rows.length)+' resursa'+(p?.needsRefresh?' · Potrebno osvežavanje':'');$('#inventory-rows').innerHTML=rows.slice(inventoryPage*50,(inventoryPage+1)*50).map(r=>`<tr><td><strong>${esc(resourceName(r))}</strong><span class="shop-name">${esc(r.definition)}</span></td><td>${esc(inventoryTypes[r.type]||r.type)}</td><td><strong>${esc(inventoryNumber(r.quantity))}</strong></td><td>${esc(inventoryNumber(r.bonus||'0'))}</td></tr>`).join('')||'<tr><td colspan="4">Nema očitanih resursa za ovaj filter.</td></tr>';$('#inventory-pages').innerHTML=`<button class="secondary" data-inventory-page="-1" ${inventoryPage===0?'disabled':''}>← Prethodna</button><span>${inventoryPage+1} / ${pages}</span><button class="secondary" data-inventory-page="1" ${inventoryPage>=pages-1?'disabled':''}>Sledeća →</button>`;}
 document.addEventListener('input',e=>{if(e.target.id==='inventory-search'){inventorySearch=e.target.value;inventoryPage=0;renderInventoryRows();}});
 document.addEventListener('change',e=>{if(e.target.id==='inventory-type'){inventoryType=e.target.value;inventoryPage=0;renderInventoryRows();}});
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.inventoryPage){inventoryPage+=Number(b.dataset.inventoryPage);renderInventoryRows();}if(b.id==='inventory-refresh'&&!inventoryBusy){inventoryBusy=true;b.disabled=true;b.textContent='Očitavanje…';try{await purchasePost('/v1/inventory/refresh');await refresh();}catch(e){$('#error').textContent=e.message;$('#error').hidden=false;}finally{inventoryBusy=false;if(view==='inventory')render();}}});
+document.addEventListener('click', e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.inventoryPage){inventoryPage+=Number(b.dataset.inventoryPage);renderInventoryRows();}if(b.id==='inventory-refresh') refresh('inventory');});
 
 document.addEventListener('change',async e=>{if(e.target.id!=='inbox-auto')return;const input=e.target;input.disabled=true;try{await purchasePost('/v1/inbox/automation',{enabled:input.checked});await refresh();}catch(e){input.checked=!input.checked;$('#error').textContent=e.message;$('#error').hidden=false;}finally{input.disabled=!state.purchases.can_purchase;}});
 
@@ -153,8 +396,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-tb-sort]')){tbD
 
 function tbCollectionMarkup(){const c=state.territoryCollection||{};const names={ok:'Uspešno',ready:'Spremno',running:'Prikupljanje je u toku',disabled:'Isključeno',not_configured:'Nije podešeno',session_rejected:'Sesija je odbijena · potrebna nova prijava',session_unavailable:'Sesija je istekla ili nije dostupna',failed:'Poslednje očitavanje nije uspelo',waiting_for_game_or_transaction:'Čeka ugašenu igru / završetak transakcije'};return '<div class="card"><div class="card-body"><h2>Serversko TB očitavanje</h2><button class="secondary" id="tb-server-read" '+(state.purchases.can_purchase?'':'disabled')+'>Učitaj TB sa servera</button><p>'+esc(names[c.state]||'Nije podešeno')+' · '+(c.enabled?'Uključeno':'Isključeno')+'</p><p>Poslednje uspešno: '+esc(time(c.last_success))+' · Automatski raspored: '+(c.enabled?'jednom na sat':'isključen')+'</p><small>Direktno očitavanje zahteva ugašenu igru. Sesija se obnavlja po potrebi. Ako EA zatraži PIN, <a href="/ea-login">otvori stranicu za EA prijavu</a>. Čuvani rezultati ostaju dostupni.</small></div></div>'}
 
-document.addEventListener('click',async e=>{if(e.target.id!=='tb-server-read')return;const b=e.target;b.disabled=true;b.textContent='Učitavam TB…';try{const r=await purchasePost('/v1/territory/collect',{});if(r.status?.state!=='ok')throw Error('TB nije osvežen: '+(r.status?.state||'sačekaj minut između očitavanja'));await refresh();}catch(error){$('#error').textContent=error.message;$('#error').hidden=false;}finally{b.disabled=false;b.textContent='Učitaj TB sa servera';}});
+document.addEventListener('click', e=>{if(e.target.id==='tb-server-read') refresh('territory');});
 
 function maintenanceMarkup(){const r=state.maintenance||{},p=r.payload||{};const names={ok:'Uspešno',running:'U toku',failed:'Nije uspelo',uncertain:'Ishod nije potvrđen · Claim se ne ponavlja',session_unavailable:'Potrebna nova sesija',not_run:'Još nije pokrenuto'};return '<div class="card"><div class="card-body"><h2>Satni servis na računaru</h2><p>'+esc(names[p.state]||p.state||'Još nije pokrenuto')+' · '+esc(time(r.received_at))+'</p><p>Inbox preuzeto: '+num(p.inbox?.claimed||0)+' · Preskočeno: '+num(p.inbox?.skipped||0)+' · Energy: '+esc(p.energy?.bonus_changed?'Preuzeta nova energija':p.energy?.state||'Nema novog rezultata')+'</p><small>Računar pokreće osvežavanje jednom na sat i pri paljenju. Igra mora biti ugašena; sesija mora važiti. Kupovine i trošenje valuta nisu uključeni.</small></div></div>'}
 
-document.addEventListener('click',async e=>{if(e.target.id!=='shipments-refresh')return;const b=e.target;b.disabled=true;b.textContent='Učitavam ponude…';try{await purchasePost('/v1/shipments/refresh',{});await refresh();}catch(error){$('#error').textContent=error.message;$('#error').hidden=false;}finally{b.disabled=false;b.textContent='Osveži ponude sa servera';}});
+document.addEventListener('click', e=>{if(e.target.id==='shipments-refresh') refresh('shipments');});
