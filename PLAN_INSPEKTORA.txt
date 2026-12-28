@@ -1,0 +1,80 @@
+PLAN NADOGRADNJE BOTS INSPEKTORA
+
+[x] završeno i provereno
+[ ] preostaje ili čeka proveru
+
+Polazno stanje: BotS ima lokalni inspektor i web panel, očitavanje likova i
+modova, snimke i vraćanje rasporeda modova, inventar, Shipments, Inbox, bonus
+energiju, istoriju Territory Battles i radnu skriptu za predloge modova.
+
+1. [x] Sinhronizacija i pregled izvora u web panelu
+   [x] Dodati glavno dugme „Sinhronizuj“ i prikaz napretka.
+   [x] Povezati postojeća serverska očitavanja i preuzimanje snimaka iz panela.
+   [x] Prikazati vreme poslednjeg uspešnog očitavanja po modulu.
+   [x] Sačuvati prethodne podatke ako očitavanje jednog modula ne uspe.
+   [x] Proveriti oba nivoa pristupa i delimičan neuspeh automatizovanim testovima.
+   Provera: prošlo je 20 Node testova i izolovana provera odgovora Shipments rute.
+   [ ] Posle objave proveriti sinhronizaciju sa aktivnim EA nalogom u web panelu.
+
+2. [x] Zajednički roster
+   [x] Prikazati nivo, zvezdice, Gear/Relic, GP, brzinu i broj opremljenih modova.
+   [x] Dodati pretragu, filtere, dnevne snimke i poređenje sa starijim snimkom.
+   [x] Proveriti brodove i uključiti nivo, zvezdice, GP, brzinu i oznake.
+   [x] Instalirati novu verziju lokalnog inspektora, restartovati igru i proveriti očitavanje.
+   Provera: inspektor 0.32.2 očitao je 350 likova i 70 brodova. Bridge je lokalno
+   validirao 420 jedinica i uklonio duplikat istog očitavanja.
+   [x] Objaviti Cloud API i web panel, pa pokrenuti ažurirani bridge.
+       Render 2c8bf12 je live. Bridge je upisao 350 likova i 70 brodova u produkcionu bazu.
+   [x] Proveriti prikaz likova i brodova u Rosteru na objavljenom panelu.
+       Posle prijave panel prikazuje 420 jedinica, a filteri izdvajaju 350 likova i 70 brodova.
+
+3. [x] Gear Tracker, Squads i lični Journey ciljevi
+   [x] Izračunati manjak opreme iz stvarnog inventara za više ciljeva bez dvostrukog računanja.
+   [x] Sačuvati timove i flote za GAC, TB, Raid i Conquest u pregledaču po nalogu.
+   [x] Prikazati uslove po jedinici za Commander Luke, Jedi Knight Revan i Jedi Knight Luke.
+   Provera: 29 testova, lokalni inspektor 0.32.3 i probni obračun za dva stvarna Gear cilja.
+   Bridge je validirao Gear katalog, roster i inventar bez slanja na server.
+   [ ] Objaviti Cloud API i panel, pokrenuti ažurirani bridge i proveriti Planiranje u produkciji.
+
+4. [ ] Shipments i Shard Shop po uzoru na Player+
+   [ ] Dodati objedinjenu pretragu, favorite, korpu, trošak po valuti i vreme osvežavanja.
+   [ ] Povezati Gear Tracker sa ponudama i prikazati višak shardova za konverziju.
+   [ ] Proveriti cenu, stanje i dostupnost pre potvrde kupovine ili konverzije.
+
+5. [ ] Napredni modovi
+   [ ] Dodati periodične snimke i poređenje rasporeda uz postojeće vraćanje (Armory).
+   [ ] Uvesti predloge za jedan tim, trošak, redosled poteza i pregled promena (Forge).
+   [ ] Proširiti na ceo roster uz prioritete, ciljne statistike i zaključane likove (KyberMod).
+   [ ] Dodati preporuke za farmanje, kupovinu i raspored rezervnih modova.
+   [ ] Dodati pravila i pregled za grupno unapređenje i prodaju modova.
+
+6. [ ] TB i oficirski alati
+   [ ] Dodati plan po fazi, platoon dodele i pregled „Moji zadaci“.
+   [ ] Dodati pregled spremnosti gilde za RoTE i Journey događaje.
+   [ ] Dodati Raid Tickets, pregled Raid rezultata i Discord obaveštenja.
+
+7. [ ] GAC War Room
+   [ ] Dodati pregled protivnika i tablu napada i odbrane po zonama.
+   [ ] Omogućiti rezervisanje timova, ručne kontre i označavanje iskorišćenih jedinica.
+   [ ] Dodati statistiku kontri i istoriju odbrana kada postoji odgovarajući izvor borbi.
+
+8. [ ] Conquest Planner
+   [ ] Dodati feat-ove po sektorima, ručno praćenje i računanje crate/keycards cilja.
+   [ ] Dodati predloge timova, data disks i očitavanje aktivne runde kada je dostupno.
+
+9. [ ] Datacrons i Overcharge
+   [ ] Dodati inventar, filtere, rok isteka, listu želja i procenu troška za Datacrons.
+   [ ] Dodati Overcharge profile za Era Arena i Coliseum sa pregledom statistika.
+   [ ] Dodati primenu i izmene kada su stanje, trošak i ishod proverljivi.
+
+10. [ ] Action Bundles
+    [ ] Povezati postojeće Inbox, bonus energiju i Shipments radnje u sačuvane nizove.
+    [ ] Dodati ručno pokretanje uz pregled, limite i ishod svakog koraka.
+    [ ] Dodati Bronziums, konverziju shardova i opcionalno pokretanje uz sinhronizaciju.
+
+Prva isporuka: tačke 1–4. Zatim predlozi modova za jedan tim i TB zadaci po članu.
+
+Izvori za poređenje:
+https://swgoh.gg/app/help/
+https://swgoh.gg/app/help/app-access/
+https://swgoh.gg/premium/

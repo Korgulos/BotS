@@ -14,7 +14,8 @@ OPERATIONS = {
     "TerritoryRpc": {"GetTerritoryMapStatuses", "GetMapStats"},
     "Inspector": {"Snapshot"},
 }
-TOPICS = {"shipments", "inbox", "guild", "energy", "inventory", "territory", "roster"}
+TOPICS = {"shipments", "inbox", "guild", "energy", "inventory", "territory", "roster", "gear"}
+LARGE_SNAPSHOT_TOPICS = {"territory", "gear"}
 SECRET_KEYS = {"authorization", "cookie", "setcookie", "password", "identitytoken", "accesstoken", "refreshtoken", "sessiontoken", "requesttoken", "apikey", "inspectorKey".lower(), "headers", "rawdata", "rawbody", "requestenvelope", "serializedpayload", "claimreference"}
 
 
@@ -80,7 +81,7 @@ class Observation(StrictModel):
         if len(json.dumps(self.metadata, allow_nan=False).encode()) > 16384:
             raise ValueError("Observation metadata exceeds 16 KiB")
         for value in (self.metadata, self.payload):
-            check_tree(value, budget=[120000] if self.topic == "territory" else None)
+            check_tree(value, budget=[120000] if self.topic in LARGE_SNAPSHOT_TOPICS else None)
         if len(json.dumps(self.model_dump(mode="json"), allow_nan=False).encode()) > 1024 * 1024:
             raise ValueError("Observation exceeds one MiB")
         return self

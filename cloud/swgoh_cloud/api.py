@@ -132,7 +132,7 @@ def create_app(settings: Settings, engine=None):
     def health():
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        return {"status": "ok"}
+        return {"status": "ok", "snapshot_topics": ["gear"]}
 
     @app.post("/v1/accounts", dependencies=[Depends(require_admin)], status_code=201)
     def account(data: AccountCreate):

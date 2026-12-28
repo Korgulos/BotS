@@ -8,19 +8,35 @@ using System.Text.Json;
 using System.Diagnostics;
 
 namespace SwgohInspector;
-[BepInPlugin("local.swgoh.external-inspector", "SWGoH External Inspector", "0.32.1")]
+[BepInPlugin("local.swgoh.external-inspector", "SWGoH External Inspector", "0.32.3")]
 public class Plugin : BasePlugin
 {
     internal static readonly ConcurrentQueue<Job> Jobs = new();
     internal static int Pending;
+    internal static string SwgohGgAllyCode { get; private set; } = "";
     private LocalServer? server;
     public override void Load()
     {
+        SwgohGgAllyCode = Config.Bind("Inspector", "SwgohGgAllyCode", "",
+            "Nine-digit public SWGOH.GG profile ally code for links in the Mods comparison.").Value.Trim();
         AddComponent<InspectorBehaviour>();
         server = new LocalServer(Dispatch,mutationDispatch:DispatchMutation);
         server.Start();
         Log.LogInfo("External inspector ready: " + server.Url);
         File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "external-inspector-url.txt"), server.Url);
+        if (Config.Bind("Inspector", "OpenBrowserOnStart", OperatingSystem.IsWindows(),
+            "Open the local Inspector in the default browser when the game starts.").Value)
+        {
+            try
+            {
+                using var browser = Process.Start(new ProcessStartInfo(server.Url) { UseShellExecute = true });
+                Log.LogInfo("Asked the default browser to open the Inspector.");
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning($"Could not open the Inspector in the default browser ({ex.GetType().Name}).");
+            }
+        }
     }
     internal static Task<string> Dispatch(string route)=>Enqueue(route,null);
     internal static Task<string> DispatchMutation(string route,string body)=>Enqueue(route,body);
@@ -51,16 +67,21 @@ internal class Job
 }
 public class InspectorBehaviour : MonoBehaviour
 {
-    public InspectorBehaviour(IntPtr pointer) : base(pointer) { purchases.Succeeded+=q=>http.MarkShipmentPurchased(q.Shop,q.ItemId,q.Refresh);claims=new(new GameInboxClaimGateway(http.InboxState));claims.Succeeded+=q=>http.InboxState.RemoveClaimed(q.InternalId); }
+    public InspectorBehaviour(IntPtr pointer) : base(pointer) { purchases.Succeeded+=q=>http.MarkShipmentPurchased(q.Shop,q.ItemId,q.Refresh);claims=new(new GameInboxClaimGateway(http.InboxState));claims.Succeeded+=q=>http.InboxState.RemoveClaimed(q.InternalId);modRestore=new(http.ModLayoutState); }
     private readonly Dictionary<int, GameObject> objects = new();
     private DateTime scanTime;
     private readonly HttpMonitor http = new();
+    private readonly RosterReader rosterReader = new();
+    private readonly GearReader gearReader = new();
     private readonly PurchaseCoordinator purchases=new(new GameShipmentGateway());
     private readonly InboxClaimCoordinator claims;
     private readonly EnergyClaimCoordinator energyClaims=new(new GameEnergyClaimGateway());
+    private readonly ModRestore modRestore;
+    private readonly TerritoryCommands territoryCommands = new();
     public void Update()
     {
         http.Tick();
+        modRestore.Tick();
         if (!Plugin.Jobs.TryDequeue(out var job)) return;
         Interlocked.Decrement(ref Plugin.Pending);
         if (job.Result.Task.IsCompleted) return;
@@ -72,6 +93,18 @@ public class InspectorBehaviour : MonoBehaviour
     {
         using var document=JsonDocument.Parse(body);var data=document.RootElement;
         string Text(string name)=>data.GetProperty(name).GetString()??"";
+        if(route=="/api/territory/command")return territoryCommands.Save(Text("battleKey"),
+            data.GetProperty("phase").GetInt32(),Text("planetKey"),data.GetProperty("missionKey").GetString(),
+            Text("expected"),Text("value"),
+            data.TryGetProperty("expectedState",out var expectedState)?expectedState.GetString():null,
+            data.TryGetProperty("desiredState",out var desiredState)?desiredState.GetString():null);
+        if(route=="/api/mod-layouts/restore/prepare")return modRestore.Prepare(Text("id"));
+        if(route=="/api/mod-layouts/restore/commit")return modRestore.Commit(Text("token"));
+        if(route is "/api/mod-layouts/save" or "/api/mod-layouts/preview")
+        {
+            http.ModLayoutState.ReadCurrentInventory();
+            return route=="/api/mod-layouts/save"?http.ModLayoutState.Save(Text("name")):http.ModLayoutState.Preview(Text("id"));
+        }
         if(route=="/api/session/check")return SessionCheck.Run(data.GetProperty("confirmed").GetBoolean());
         if(route=="/api/session/auth-export")return SessionCapture.ExportAuthResearch(data.GetProperty("confirmed").GetBoolean());
         if(route=="/api/session/export")return SessionCapture.Export(data.GetProperty("confirmed").GetBoolean());
@@ -89,6 +122,17 @@ public class InspectorBehaviour : MonoBehaviour
         var query = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
             .Select(x => x.Split('=', 2)).ToDictionary(x => x[0], x => x.Length == 2 ? Uri.UnescapeDataString(x[1]) : "");
         int GetInt(string key) => query.TryGetValue(key, out var value) && int.TryParse(value, out var n) ? n : 0;
+        if (uri.AbsolutePath == "/api/roster") return rosterReader.Read();
+        if (uri.AbsolutePath == "/api/gear") return gearReader.Read();
+        if (uri.AbsolutePath == "/api/mod-layouts/restore/status") return modRestore.Status();
+        if (uri.AbsolutePath == "/api/mod-layouts/roster") return http.ModLayoutState.Browse();
+        if (uri.AbsolutePath == "/api/mod-layouts/mods") return http.ModLayoutState.BrowseMods(query.GetValueOrDefault("unit"));
+        if (uri.AbsolutePath == "/api/mod-layouts/planning-inventory") return http.ModLayoutState.PlanningInventory();
+        if (uri.AbsolutePath == "/api/mod-layouts")
+        {
+            http.ModLayoutState.ReadCurrentInventory();
+            return http.ModLayoutState.List();
+        }
         if (uri.AbsolutePath == "/api/session/check/status") return SessionCheck.Status();
         if (uri.AbsolutePath == "/api/session/diagnostics") return SessionCapture.Diagnostics();
         if (uri.AbsolutePath == "/api/energy") return energyClaims.Snapshot();
@@ -99,6 +143,8 @@ public class InspectorBehaviour : MonoBehaviour
         if (uri.AbsolutePath == "/api/wire-schema") return WireSchemaReader.Read(query.GetValueOrDefault("type")??"");
         if (uri.AbsolutePath == "/api/rpc-schema") return new { schema=RpcSchemaCatalog.Find(query.GetValueOrDefault("service"),query.GetValueOrDefault("operation")) };
         if (uri.AbsolutePath == "/api/territory") return http.TerritorySnapshot();
+        if (uri.AbsolutePath == "/api/territory/commands") return territoryCommands.View();
+        if (uri.AbsolutePath == "/api/territory/command/status") return territoryCommands.Status(query.GetValueOrDefault("id")??"");
         if (uri.AbsolutePath == "/api/inventory") return http.InventoryState.Snapshot();
         if (uri.AbsolutePath == "/api/inbox") return http.InboxSnapshot();
         if (uri.AbsolutePath == "/api/shipments") return http.ShipmentsSnapshot();

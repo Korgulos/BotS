@@ -5,6 +5,22 @@ namespace SwgohInspector;
 // Read existing bindings/fields only. Do not invoke Injector.Get or construct a controller.
 internal static class GameControllerResolver
 {
+ internal static TerritoryDomainController? InspectTerritory()
+ {
+  var binder=Injector._instance?.TryCast<Injector>()?._binder?.TryCast<Binder>();
+  if(binder?._typeMap==null)return null;
+  if(binder._typeMap.TryGetValue(Il2CppType.Of<TerritoryDomainController>(),out var direct))
+   return direct?.TryCast<Binding>()?._instance?.TryCast<TerritoryDomainController>();
+  if(binder._typeMap.TryGetValue(Il2CppType.Of<GuildDomainController>(),out var guild))
+   return guild?.TryCast<Binding>()?._instance?.TryCast<GuildDomainController>()?._territoryDC;
+  return null;
+ }
+ internal static StatModDomainController? InspectMods()
+ {
+  var binder=Injector._instance?.TryCast<Injector>()?._binder?.TryCast<Binder>();
+  if(binder?._typeMap==null||!binder._typeMap.TryGetValue(Il2CppType.Of<StatModDomainController>(),out var raw))return null;
+  return raw?.TryCast<Binding>()?._instance?.TryCast<StatModDomainController>();
+ }
  internal sealed class Result
  {
   internal EnergyRewardsController? Energy;internal ShipmentDomainController? Shipments;internal InventoryDomainController? Inventory;internal InboxMessageDomainController? Inbox;

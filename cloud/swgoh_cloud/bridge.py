@@ -11,7 +11,7 @@ import time
 from urllib.parse import urlparse
 
 import httpx
-from .models import OPERATIONS, SECRET_KEYS, check_tree
+from .models import LARGE_SNAPSHOT_TOPICS, OPERATIONS, SECRET_KEYS, check_tree
 
 RPC_NAME = re.compile(r"[A-Za-z0-9_]{1,80}")
 STAT_NAME = re.compile(r"[A-Za-z0-9_:./-]{1,160}")
@@ -87,7 +87,7 @@ class Outbox:
 
     def record(self, session, name, service, operation, metadata, payload, topic=None, observed_at=None):
         payload = sanitize(payload); metadata = sanitize(metadata)
-        check_tree(payload,budget=[120000] if topic=="territory" else None); check_tree(metadata)
+        check_tree(payload,budget=[120000] if topic in LARGE_SNAPSHOT_TOPICS else None); check_tree(metadata)
         hashed = hashlib.sha256(canonical([service,operation,topic,metadata,payload]).encode()).hexdigest()
         with self.conn:
             prior = self.conn.execute("SELECT digest,revision,observed_at FROM checkpoints WHERE session=? AND name=?",(session,name)).fetchone()
@@ -166,7 +166,7 @@ def inspector_address(path):
     return "http://127.0.0.1:18181", parsed.fragment, session
 
 
-def collect(local, base, key, session, outbox):
+def collect(local, base, key, session, outbox, gear_enabled=False):
     headers = {"X-Inspector-Key": key}
     def get(path):
         response = local.get(base+path, headers=headers); response.raise_for_status()
@@ -224,7 +224,11 @@ def collect(local, base, key, session, outbox):
         observations.append((session, "rpc:"+str(identifier), service, operation, metadata, payload, topic, row.get("firstSeen")))
     for observation in observations:
         outbox.record(*observation)
-    for topic,path in (("shipments","/api/shipments"),("inbox","/api/inbox"),("energy","/api/energy"),("inventory","/api/inventory"),("territory","/api/territory"),("roster","/api/roster")):
+    topics = [("shipments","/api/shipments"),("inbox","/api/inbox"),("energy","/api/energy"),
+              ("inventory","/api/inventory"),("territory","/api/territory"),("roster","/api/roster")]
+    if gear_enabled:
+        topics.append(("gear","/api/gear"))
+    for topic,path in topics:
         try:
             data = get(path)
         except (httpx.HTTPError, RuntimeError):
@@ -252,6 +256,8 @@ def collect(local, base, key, session, outbox):
             # Keep changes plus a daily checkpoint when a long-running game session is unchanged.
             captured = utc()
             outbox.record(session,"snapshot:roster:"+captured[:10],"Inspector","Snapshot",{},data,topic,captured)
+            continue
+        if topic == "gear" and (not data.get("available") or not data.get("units")):
             continue
         # Keep original capture time inside payload; transport polling time is not server freshness.
         data.pop("readAt",None)
@@ -287,7 +293,16 @@ def run_locked(config, once=False):
     worker = PurchaseWorker(outbox.conn)
     try:
         with httpx.Client(timeout=30, follow_redirects=False, trust_env=False) as client:
+            gear_enabled = False
+            next_feature_check = 0
             while True:
+                if not gear_enabled and time.monotonic() >= next_feature_check:
+                    next_feature_check = time.monotonic() + 60
+                    try:
+                        capabilities = client.get(cloud + "/healthz")
+                        gear_enabled = capabilities.is_success and "gear" in capabilities.json().get("snapshot_topics", [])
+                    except (httpx.HTTPError, ValueError):
+                        pass
                 # Only ingestion is retried; confirmed native actions use the durable journal.
                 try:
                     outbox.flush(client,cloud,config["ingest_token"])
@@ -297,7 +312,7 @@ def run_locked(config, once=False):
                 base=key=session=None
                 try:
                     base,key,session=inspector_address(config["inspector_url_file"])
-                    collect(client,base,key,session,outbox)
+                    collect(client,base,key,session,outbox,gear_enabled=gear_enabled)
                     online=True
                 except (OSError, httpx.HTTPError, RuntimeError, ValueError):
                     print("Inspector unavailable; stored cloud snapshots remain historical", flush=True)

@@ -10,3 +10,8 @@
 .roster-filters label{display:grid;gap:5px;flex:0 1 auto;font-size:12px;color:var(--muted)}
 .roster-filters input[type=number]{min-width:0;width:7rem}
 .roster-filters select{max-width:min(22rem,75vw)}
+.plan-grid{display:grid;gap:16px}.plan-grid form .toolbar{align-items:end}
+.plan-grid .toolbar{align-items:end}.plan-list{display:grid;gap:8px;padding-left:20px}.plan-list li small{margin-left:8px}
+.plan-saved{display:grid;gap:12px;margin-top:18px}.plan-saved article,.plan-journey{padding:12px 0;border-top:1px solid var(--line)}
+.plan-saved small{display:block;color:var(--muted)}.plan-saved p,.plan-journey p{margin:6px 0}
+.plan-journey-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

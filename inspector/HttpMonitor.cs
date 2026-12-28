@@ -8,6 +8,7 @@ namespace SwgohInspector;
 internal sealed class HttpMonitor
 {
     internal readonly InventoryReader InventoryState=new();
+    internal readonly ModLayouts ModLayoutState=new();
     private readonly Dictionary<IntPtr, Entry> entries = new();
     // Capture the initial offers before the browser panel is opened.
     private DateTime lease=DateTime.UtcNow.AddMinutes(2);
@@ -195,6 +196,9 @@ internal sealed class HttpMonitor
                 ReadShipments(e,rpc);
                 ReadInboxUpdate(e,rpc);
                 ReadChannelEvents(e,rpc);
+                if (rpc._IsDone_k__BackingField && e.Service == "StatModRpc"
+                    && e.Operation is "UpdateMods" or "SellMod")
+                    ModLayoutState.Invalidate();
                 ReadInboxList(e,rpc);
                 ReadEnergy(e,rpc);
             }
@@ -432,6 +436,7 @@ internal sealed class HttpMonitor
             var response=rpc.TryCast<Rpc.RPC<Protos.InitialDataResponse>>()?.result;
             if(response==null)return;
             e.InboxList=InboxState.Capture(response.Inbox,DateTime.UtcNow);
+            ModLayoutState.Capture(response.Inventory);
             InventoryState.Capture(response.Inventory);
         }
         catch { /* Never serialize InitialDataResponse itself: it contains identity data. */ }
