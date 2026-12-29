@@ -14,6 +14,7 @@ from .mod_policy import is_mod, eligible_mod
 from .inbox_policy import preview, message_hash
 
 from .currency_policy import ALLOWED
+from . import gear_automation
 TERMINAL = {'succeeded','failed','expired','cancelled'}
 ACTIVE = {'queued_prepare','preparing','prepared','queued_commit','sending','uncertain','checking_commit'}
 
@@ -92,7 +93,8 @@ def install(app, engine, reader, controller, writer):
             direct=status(c,who)
             from .inbox_automation import settings
             inbox_auto=settings(c,who['account_id'])
-        return {'can_purchase':who['role']=='control','commands':rows,'bridges':statuses,'direct':direct,'inbox_auto':inbox_auto}
+            gear_auto=gear_automation.settings(c,who['account_id'])
+        return {'can_purchase':who['role']=='control','commands':rows,'bridges':statuses,'direct':direct,'inbox_auto':inbox_auto,'gear_auto':gear_auto}
 
     @router.post('/v1/purchases/prepare')
     def prepare(data:Prepare,who=Depends(controller)):
@@ -170,7 +172,9 @@ def install(app, engine, reader, controller, writer):
     @router.get('/v1/bridge/purchases')
     def pending(who=Depends(writer)):
         with engine.begin() as c:
+            c.execute(select(db.accounts.c.id).where(db.accounts.c.id==who['account_id']).with_for_update()).one()
             expire(c)
+            gear_automation.queue(c,who,ACTIVE)
             row=c.execute(select(db.purchases).where(db.purchases.c.source_id==who['source_id'],db.purchases.c.state.in_(ACTIVE),db.purchases.c.expected['transport'].as_string().is_distinct_from('direct')).order_by(db.purchases.c.created_at).limit(1)).mappings().first()
             return dict(row) if row else None
 
@@ -205,11 +209,16 @@ def install(app, engine, reader, controller, writer):
                 expires=min(data.expires_at,db.now()+timedelta(seconds=30),row['expires_at'])
                 if expires<=db.now():return change(c,row,state='expired',code='APPROVAL_EXPIRED')
                 if row['state']=='prepared':return row
+                if row['code']==gear_automation.QUEUED:
+                    if not isinstance(data.quote,PublicQuote):raise HTTPException(409,'Potrebna je potvrđena ponuda opreme')
+                    return change(c,row,state='queued_commit',quote=q,quote_hash=fingerprint(q),expires_at=expires,code=gear_automation.VALIDATED,confirmed_at=db.now())
                 if row['expected'].get('automatic') is True:
                     from .inbox_automation import settings
                     if row['expected'].get('kind')!='inbox' or not settings(c,who['account_id'],who['source_id'])['enabled']:return change(c,row,state='cancelled',code='AUTOMATION_DISABLED')
                     return change(c,row,state='queued_commit',quote=q,quote_hash=fingerprint(q),expires_at=expires,code='AUTO_INBOX_VALIDATED',confirmed_at=db.now())
                 return change(c,row,state='prepared',quote=q,quote_hash=fingerprint(q),expires_at=expires,code='READY')
             if data.state in {'succeeded','uncertain'} and row['state'] not in {'sending','uncertain'}:raise HTTPException(409,'Kupovina nije potvrđena za slanje')
-            return change(c,row,state=data.state,code=data.code or data.state.upper())
+            code=data.code or data.state.upper()
+            if row['code'] in gear_automation.CODES:code=('AUTO_GEAR_'+code)[:160]
+            return change(c,row,state=data.state,code=code)
     app.include_router(router)

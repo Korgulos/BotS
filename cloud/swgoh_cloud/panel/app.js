@@ -1,5 +1,5 @@
-import {availableGearOffers, cartKey, cartSummary, favoriteKey, fixedPrice, loadFavorites, matchesSearch} from './shop.mjs?v=2';
-import {planningPanel} from './planning-panel.mjs?v=2';
+import {availableGearOffers, canAddToCart, cartKey, cartSummary, favoriteKey, fixedPrice, loadFavorites, matchesSearch} from './shop.mjs?v=3';
+import {planningPanel} from './planning-panel.mjs?v=4';
 const $=s=>document.querySelector(s), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>new Intl.NumberFormat('sr-Latn').format(x??0), time=x=>x?new Date(x).toLocaleString('sr-Latn',{dateStyle:'short',timeStyle:'short'}):'Nije snimljeno';
 const labels={overview:'Pregled naloga',roster:'Roster',planning:'Planiranje',shipments:'Prodavnice',inventory:'Inventar',inbox:'Inbox i energija',rpc:'RPC aktivnosti',guild:'Gild i borbe'};
@@ -21,6 +21,18 @@ const planning = planningPanel({
  },
  shopLabel: id => shops[id] || id,
  currencyLabel: id => currencies[id] || id,
+ cart: all => {
+  loadShopPlan();
+  return cartSummary(shopCart, all);
+ },
+ gearAutomation: () => state.purchases.can_purchase ? state.purchases.gear_auto : null,
+ saveGearAutomation: async policy => {
+  const id = generation;
+  const saved = await purchasePost('/v1/gear/automation', policy);
+  if (id !== generation) return false;
+  state.purchases.gear_auto = saved;
+  return true;
+ },
 });
 const boards=()=>latest('shipments')?.payload?.offers?.shipments||[];
 const offers=()=>boards().flatMap(b=>(b.items||[]).map(i=>({...i,shop:b.type,refresh:b.nextRefresh}))).map((i,ordinal)=>({...i,ordinal,event_id:latest('shipments')?.event_id,source_id:latest('shipments')?.source_id}));
@@ -325,7 +337,7 @@ function offerActions(offer){
  const inCart = shopCart.has(cartKey(offer));
  return `<div class="shop-actions">
   ${offer.reward?.definition ? `<button class="secondary" data-favorite="${offer.ordinal}" aria-label="${esc('Favorit: '+name)}" aria-pressed="${favorite}">${favorite?'★':'☆'}</button>` : ''}
-  ${inCart || (!offer.purchased && fixedPrice(offer) && Number(offer.refresh)*1000>Date.now()) ? `<button class="secondary" data-cart-add="${offer.ordinal}" aria-pressed="${inCart}" aria-label="${esc('U korpi: '+name)}">${inCart?'U korpi':'+ Korpa'}</button>` : ''}
+  ${inCart || canAddToCart(offer) ? `<button class="secondary" data-cart-add="${offer.ordinal}" aria-pressed="${inCart}" aria-label="${esc('U korpi: '+name)}">${inCart?'U korpi':'+ Korpa'}</button>` : ''}
   ${canBuy(offer) ? `<button class="secondary buy-button" data-buy="${offer.ordinal}">${directBuy(offer)&&!liveBridge(offer.source_id)?'Direktno · proveri cenu':'Proveri cenu'} ↗</button>` : ''}
  </div>`;
 }
@@ -369,7 +381,9 @@ document.addEventListener('click', e=>{
 
 document.addEventListener('click', e=>{
  const button = e.target.closest('[data-favorite], [data-cart-add], [data-cart-remove]');
- if (!button || view !== 'shipments') return;
+ const fromPlanning = view === 'planning' && button?.dataset.cartAdd !== undefined;
+ if (!button || (view !== 'shipments' && !fromPlanning)) return;
+ loadShopPlan();
  const {favorite, cartAdd, cartRemove} = button.dataset;
  if (cartRemove !== undefined) {
   shopCart.delete(cartRemove);
@@ -382,8 +396,15 @@ document.addEventListener('click', e=>{
    try { if (shopAccount) localStorage.setItem('bots.shop.favorites.'+shopAccount, JSON.stringify([...favorites])); } catch {}
   } else {
    const key = cartKey(offer);
-   if (!shopCart.delete(key)) shopCart.set(key, offer);
+   if (!shopCart.delete(key) && canAddToCart(offer)) shopCart.set(key, offer);
   }
+ }
+ if (fromPlanning) {
+  const scrollLeft = $('#gear-tracker-table')?.scrollLeft ?? 0;
+  render();
+  $('#gear-tracker-table').scrollLeft = scrollLeft;
+  $(`[data-cart-add="${cartAdd}"]`)?.focus({preventScroll:true});
+  return;
  }
  renderOffers();
  if (cartRemove === undefined) {
@@ -420,7 +441,7 @@ function liveBridge(source){return state.purchases.bridges.some(b=>b.source_id==
 function directBuy(i){const d=state.purchases.direct;return d?.available&&d.source_id===i.source_id&&(d.renewable||new Date(d.expires_at).getTime()>Date.now())&&d.currencies?.includes(i.cost?.definition)&&(!isMod(i)||goodMod(i));}
 function canBuy(i){return (!isMod(i)||goodMod(i))&&state.purchases.can_purchase&&(liveBridge(i.source_id)||directBuy(i))&&!i.purchased&&i.cost?.type==='CURRENCY'&&i.cost?.definition!=='PREMIUM'&&Number(i.cost?.minQuantity)>0&&Number(i.refresh)*1000>Date.now();}
 async function purchasePost(path,data={}){const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Zahtev nije prihvaćen ('+r.status+').');return d;}
-function renderPurchaseHistory(){const holder=$('#purchase-history');if(!holder)return;holder.innerHTML=`<div class="note">${state.purchases.can_purchase?'Proveri cenu odabranog predmeta, pa potvrdi kupovinu u roku od 30 sekundi.':'Za kupovine se prijavi control ključem. Postojeći read ključ i dalje omogućava samo pregled.'} ${state.purchases.bridges.some(b=>liveBridge(b.source_id))?'Igra i bridge su povezani.':state.purchases.direct?.available?'Direktna sesija · sve podržane valute osim kristala · bez igre. '+(state.purchases.direct.renewable?'Obnavlja se pre provere cene.':'Važi do '+esc(time(state.purchases.direct.expires_at))+'.'):'Direktno nije dostupno: '+esc(state.purchases.direct?.reason||'Sesija nije povezana')+'. Za kupovinu kroz igru pokreni SWGoH i bridge.'}</div>`+(state.purchases.commands.length?`<div class="purchase-history">${state.purchases.commands.filter(c=>c.expected.kind!=='inbox').slice(0,8).map(c=>`<div class="purchase-row"><div><strong>${esc(c.expected.reward)}</strong><small>${num(c.expected.quantity)} kom. · ${num(c.expected.price)} ${esc(currencies[c.expected.currency]||c.expected.currency)}</small></div><button class="text-button" data-purchase="${esc(c.id)}">${esc(purchaseLabels[c.state]||c.state)} ↗</button></div>`).join('')}</div>`:'');}
+function renderPurchaseHistory(){const holder=$('#purchase-history');if(!holder)return;holder.innerHTML=`<div class="note">${state.purchases.can_purchase?'Proveri cenu odabranog predmeta, pa potvrdi kupovinu u roku od 30 sekundi.':'Za kupovine se prijavi control ključem. Postojeći read ključ i dalje omogućava samo pregled.'} ${state.purchases.bridges.some(b=>liveBridge(b.source_id))?'Igra i bridge su povezani.':state.purchases.direct?.available?'Direktna sesija · sve podržane valute osim kristala · bez igre. '+(state.purchases.direct.renewable?'Obnavlja se pre provere cene.':'Važi do '+esc(time(state.purchases.direct.expires_at))+'.'):'Direktno nije dostupno: '+esc(state.purchases.direct?.reason||'Sesija nije povezana')+'. Za kupovinu kroz igru pokreni SWGoH i bridge.'}</div>`+(state.purchases.commands.length?`<div class="purchase-history">${state.purchases.commands.filter(c=>c.expected.kind!=='inbox').slice(0,8).map(c=>`<div class="purchase-row"><div><strong>${esc(c.expected.reward)}</strong><small>${c.code?.startsWith('AUTO_GEAR_')?'Auto · ':''}${num(c.expected.quantity)} kom. · ${num(c.expected.price)} ${esc(currencies[c.expected.currency]||c.expected.currency)}</small></div><button class="text-button" data-purchase="${esc(c.id)}">${esc(purchaseLabels[c.state]||c.state)} ↗</button></div>`).join('')}</div>`:'');}
 function purchaseView(){const c=state.purchases.commands.find(c=>c.id===activePurchase);if(!c)return;if(c.expected.kind==='inbox'){inboxClaimView(c);return;}const direct=c.expected.transport==='direct';const q=c.quote||c.expected;$('#purchase-title').textContent=purchaseLabels[c.state]||c.state;$('#purchase-message').textContent=c.state==='prepared'?(direct?'Direktno sa servera: proverena cena i saldo. Igra ostaje ugašena. Potvrđuješ tačno ovaj predmet i ovu potrošnju.':'Proverena cena i saldo iz igre. Potvrđuješ tačno ovaj predmet i ovu potrošnju.'):c.state==='uncertain'?'Rezultat slanja nije potvrđen. Novi pokušaji su blokirani dok igra ne potvrdi ishod. Proveri predmet i potrošnju u igri.':c.state==='failed'?'Provera ili kupovina nije uspela. Osveži ponude u igri i proveri saldo. Kod: '+c.code:c.state==='succeeded'?(direct?'Server je potvrdio kupovinu. Kupljena ponuda je uklonjena iz dostupnih artikala.':'Igra je potvrdila uspešnu kupovinu. Lista ponuda će se uskladiti sledećim prenosom.'):'Ovaj prozor prati jednu kupovinu. Zatvaranje prozora ne ponavlja zahtev.';$('#purchase-quote').innerHTML=`<div><small>Predmet</small><strong>${esc(offers().find(i=>i.itemId===q.itemId&&i.shop===q.shop)?offerName(offers().find(i=>i.itemId===q.itemId&&i.shop===q.shop)):q.reward)}</strong></div><div><small>Količina</small><strong>${num(q.quantity)}</strong></div><div><small>Potrošnja</small><strong>${num(q.price)} ${esc(currencies[q.currency]||q.currency)}</strong></div><div><small>Saldo posle kupovine</small><strong>${q.balanceAfter===undefined?'Čeka proveru':num(q.balanceAfter)}</strong></div>`;const seconds=Math.max(0,Math.floor((new Date(c.expires_at).getTime()-Date.now())/1000));$('#purchase-expiry').textContent=c.state==='prepared'?'Potvrda važi još '+seconds+' s. Trenutni saldo: '+num(q.balance):'';$('#purchase-confirm').hidden=c.state!=='prepared'||!state.purchases.can_purchase;$('#purchase-confirm').disabled=purchaseBusy||seconds<=0;$('#purchase-confirm').textContent='Potvrdi kupovinu · '+num(q.price)+' '+(currencies[q.currency]||q.currency);$('#purchase-cancel').hidden=!state.purchases.can_purchase||!['queued_prepare','preparing','prepared'].includes(c.state);$('#purchase-cancel').disabled=purchaseBusy;closeSuccessfulPurchase(c);}
 async function purchaseRefresh(){if(!token)return;const g=generation;const p=await api('/v1/purchases');if(g!==generation)return;state.purchases=p;renderPurchaseHistory();renderInboxHistory();if(view==='shipments'&&latest('shipments'))renderOffers();if($('#purchase-dialog').open)purchaseView();}
 function openPurchase(id){if(purchaseCloseTimer)clearTimeout(purchaseCloseTimer);purchaseCloseTimer=null;closeOnSuccess=state.purchases.commands.find(c=>c.id===id)?.state==='succeeded'?null:id;activePurchase=id;$('#purchase-error').textContent='';purchaseView();if(!$('#purchase-dialog').open)$('#purchase-dialog').showModal();}

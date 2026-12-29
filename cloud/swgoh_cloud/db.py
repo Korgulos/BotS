@@ -84,6 +84,11 @@ purchases = Table("purchase_commands", meta,
     Column("expires_at", DateTime(timezone=True), nullable=False), Column("confirmed_at", DateTime(timezone=True)),
     UniqueConstraint("account_id", "request_id"))
 
+gear_purchase_policies = Table("gear_purchase_policies", meta,
+    Column("account_id", ForeignKey("accounts.id"), primary_key=True),
+    Column("items", json_type, nullable=False),
+    Column("currencies", json_type, nullable=False))
+
 
 def engine_for(url):
     if url.startswith("postgres://"):

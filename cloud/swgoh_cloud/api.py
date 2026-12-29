@@ -286,4 +286,6 @@ def create_app(settings: Settings, engine=None):
     install_inventory(app,engine,reader,controller)
     from .inbox_automation import install as install_inbox_automation
     install_inbox_automation(app,engine,reader,controller,writer)
+    from .gear_automation import install as install_gear_automation
+    install_gear_automation(app,engine,controller)
     return app

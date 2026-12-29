@@ -20,3 +20,7 @@
 .shop-actions button[aria-pressed="true"]{border-color:currentColor;color:#224eb8}
 
 .gear-offers{list-style:none;padding:0;margin:0;min-width:10rem}.gear-offers li+li{margin-top:6px}.gear-offers small{display:block}
+
+.gear-offers [data-cart-add]{margin-top:4px}.gear-after-cart{white-space:nowrap;font-weight:600}
+
+#gear-automation{display:grid;gap:10px;margin-bottom:16px}#gear-automation :is(h3,p){margin:0}#gear-automation button{justify-self:start}.gear-auto-options{display:flex;flex-wrap:wrap;gap:8px 16px;padding-block:6px}

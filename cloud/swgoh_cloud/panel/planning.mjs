@@ -125,7 +125,7 @@ export function gearDemand(catalog, targets) {
  return {demand, goals};
 }
 
-export function allocateGear(catalog, inventory, demand) {
+export function allocateGear(catalog, inventory, demand, extraStock = new Map()) {
  const ready = inventory?.available === true && ['EQUIPMENT', 'MATERIAL'].every(type => inventory.completeTypes?.includes(type));
  const stock = new Map((inventory?.items || []).map(item => [item.type + ':' + item.definition, item.quantity]));
  const nodes = new Map();
@@ -153,7 +153,9 @@ export function allocateGear(catalog, inventory, demand) {
   const node = nodes.get(key);
   const required = needs.get(key) || 0n;
   const type = key.slice(0, key.indexOf(':'));
-  const available = ready && inventory.completeTypes.includes(type) ? BigInt(stock.get(key) || 0) : null;
+  const available = ready && inventory.completeTypes.includes(type)
+   ? BigInt(stock.get(key) || 0) + (extraStock.get(key) ?? 0n)
+   : null;
   const used = available === null ? null : available < required ? available : required;
   const remaining = used === null ? null : required - used;
   const parts = ready ? node.recipe?.ingredients || [] : [];

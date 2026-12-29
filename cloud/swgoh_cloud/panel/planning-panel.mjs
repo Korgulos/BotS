@@ -1,5 +1,5 @@
-import {allocateGear, gearDemand, gearTargets, journeyCatalog, journeyProgress, loadPlan, savePlan, teamModes} from './planning.mjs';
-import {availableGearOffers, fixedPrice} from './shop.mjs?v=2';
+import {allocateGear, gearDemand, gearTargets, journeyCatalog, journeyProgress, loadPlan, savePlan, teamModes} from './planning.mjs?v=2';
+import {availableGearOffers, cartKey, fixedPrice} from './shop.mjs?v=3';
 
 const esc = value => String(value ?? '—').replace(/[&<>"']/g, character =>
  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]);
@@ -10,7 +10,8 @@ const options = (rows, selected) => rows.map(([id, name]) =>
 const blankTeam = () => ({name:'', mode:'GAC', kind:'character', units:[]});
 
 export function planningPanel({snapshots, rerender, shopCatalog = () => null, shopLabel = value => value,
- currencyLabel = value => value}) {
+ currencyLabel = value => value, cart = () => ({rows:[], gearStock:new Map()}),
+ gearAutomation = () => null, saveGearAutomation}) {
  let draft = blankTeam();
  let message = '';
  let account = '';
@@ -47,23 +48,57 @@ export function planningPanel({snapshots, rerender, shopCatalog = () => null, sh
   const incomplete = goals.some(goal => !goal.complete);
   const shipments = shopCatalog();
   const shopMatches = availableGearOffers(shipments?.offers || []);
+  const {rows:cartRows, gearStock} = cart(shipments?.offers || []);
+  const cartKeys = new Set(cartRows.map(row => row.key));
+  const projection = allocation.ready && gearStock.size
+   ? new Map(allocateGear(catalog, inventory, demand, gearStock).rows.map(row => [row.key, row]))
+   : null;
+  const automation = gearAutomation();
+  const selectedGear = new Set(automation?.items);
+  const selectedCurrencies = new Set(automation?.currencies);
+  const gearRows = new Set(allocation.rows.map(row => row.key));
+  const savedOutsidePlan = [...selectedGear].filter(key => !gearRows.has(key));
+
+  function autoGearCheckbox(key, name) {
+   return `<label class="filter-check"><input type="checkbox" name="items" form="gear-automation"
+    value="${esc(key)}" ${selectedGear.has(key) ? 'checked' : ''}> ${esc(name)}</label>`;
+  }
+
+  function savedGearName(key) {
+   const separator = key.indexOf(':');
+   const id = key.slice(separator+1);
+   return (key.startsWith('EQUIPMENT:') ? catalog?.equipment?.[id]?.name : catalog?.materials?.[id]) || id;
+  }
+
+  function afterCart(key) {
+   if (!projection) return '—';
+   const row = projection.get(key);
+   return row?.crafts ? count(row.required - row.used) + ' za izradu' : count(row?.shortage ?? 0n);
+  }
 
   function gearSources(row) {
    if (row.used === null || row.used >= row.required) return '—';
    if (!shipments) return '<span class="muted">Čeka se snimak ponuda</span>';
    const matches = shopMatches.get(row.key);
    if (!matches?.length) return '<span class="muted">Nema ponude u snimku</span>';
-   return `${row.crafts ? '<small>Gotov deo</small>' : ''}<ul class="gear-offers">${matches.map(offer => `<li>
+   return `${row.crafts ? '<small>Gotov deo</small>' : ''}<ul class="gear-offers">${matches.map(offer => {
+    const inCart = cartKeys.has(cartKey(offer));
+    return `<li>
     <button type="button" class="text-button" data-gear-offer="${esc(row.key)}" data-gear-shop="${esc(offer.shop)}"
      data-gear-name="${esc(row.name)}">${esc(shopLabel(offer.shop))} ↗</button>
     <small>${count(offer.reward.minQuantity)} kom. · ${count(fixedPrice(offer))} ${esc(currencyLabel(offer.cost.definition))}</small>
-   </li>`).join('')}</ul>`;
+    <button type="button" class="secondary" data-cart-add="${esc(offer.ordinal)}"
+     aria-label="${esc((inCart ? 'Ukloni iz korpe: ' : 'Dodaj u korpu: ') + row.name + ' · ' + shopLabel(offer.shop))}">${inCart ? 'Ukloni iz korpe' : '+ Korpa'}</button>
+   </li>`;
+   }).join('')}</ul>`;
   }
 
   return `<p class="note">Planovi se čuvaju u ovom pregledaču za tvoj nalog.</p>
   <p id="plan-notice" role="status" ${message ? '' : 'hidden'}>${esc(message)}</p>
   <div class="plan-grid">
-   <section class="card"><div class="card-head"><h2>Gear Tracker</h2></div><div class="card-body">
+   <section class="card"><div class="card-head"><h2>Gear Tracker</h2>
+    ${cartRows.length ? `<button type="button" class="text-button" data-go="shipments">Korpa (${count(cartRows.length)}) ↗</button>` : ''}
+   </div><div class="card-body">
     <form id="gear-goal" class="toolbar roster-filters">
      <label>Lik ili tim<select name="target" required><option value="">Izaberi</option>${options(gearChoices)}</select></label>
      <label>Ciljni Gear<input name="gear" type="number" min="2" max="13" value="13" required></label>
@@ -80,10 +115,23 @@ export function planningPanel({snapshots, rerender, shopCatalog = () => null, sh
     ${inventory?.needsRefresh ? '<p class="note">Količine su iz prethodnog snimka inventara.</p>' : ''}
     ${incomplete && catalog ? '<p class="note">Zbir obuhvata samo ciljeve sa dostupnim Gear podacima.</p>' : ''}
     ${allocation.cyclic ? '<p class="note">Neke recepte nije bilo moguće izračunati.</p>' : ''}
-    ${allocation.rows.length ? `<div class="table-wrap"><table><thead><tr>
-    <th>Materijal ili oprema</th><th>Potrebno</th><th>U inventaru</th><th>Iz inventara</th><th>Za izradu</th><th>Nedostaje</th><th>Gde kupiti</th>
+    ${automation ? `<form id="gear-automation">
+     <h3>Automatska kupovina opreme</h3>
+     <p class="muted">Označi opremu u koloni „Auto“. Sačuvana pravila kupuju označene ponude za izabrane valute dok su igra i bridge povezani, i kad je Gear cilj dostignut.</p>
+     ${savedOutsidePlan.length ? `<fieldset><legend>Označena oprema van trenutnih ciljeva</legend><div class="gear-auto-options">${savedOutsidePlan.map(key => autoGearCheckbox(key, savedGearName(key))).join('')}</div></fieldset>` : ''}
+     <details><summary>Valute (${count(selectedCurrencies.size)} sačuvano)</summary>
+      <div class="gear-auto-options">${automation.available_currencies.map(currency => `
+       <label class="filter-check"><input type="checkbox" name="currencies" value="${esc(currency)}"
+        ${selectedCurrencies.has(currency) ? 'checked' : ''}> ${esc(currencyLabel(currency))}</label>`).join('')}</div>
+     </details>
+     <button type="submit" class="secondary">Sačuvaj pravila kupovine</button>
+    </form>` : ''}
+    ${allocation.rows.length ? `<div class="table-wrap" id="gear-tracker-table"><table><thead><tr>
+    <th>Materijal ili oprema</th><th>Potrebno</th><th>U inventaru</th><th>Iz inventara</th><th>Za izradu</th><th>Nedostaje</th><th>Posle kupovine iz korpe</th><th>Gde kupiti</th>${automation ? '<th>Auto</th>' : ''}
     </tr></thead><tbody>${allocation.rows.map(row => `<tr><td>${esc(row.name)}</td><td>${count(row.required)}</td>
-    <td>${count(row.available)}</td><td>${count(row.used)}</td><td>${row.crafts ? count(row.crafts) : '—'}</td><td>${count(row.shortage)}</td><td>${gearSources(row)}</td></tr>`).join('')}</tbody></table>
+    <td>${count(row.available)}</td><td>${count(row.used)}</td><td>${row.crafts ? count(row.crafts) : '—'}</td><td>${count(row.shortage)}</td><td class="gear-after-cart">${afterCart(row.key)}</td><td>${gearSources(row)}</td>
+    ${automation ? `<td><input type="checkbox" name="items" form="gear-automation" value="${esc(row.key)}"
+     aria-label="${esc('Automatski kupuj: ' + row.name)}" ${selectedGear.has(row.key) ? 'checked' : ''}></td>` : ''}</tr>`).join('')}</tbody></table>
     ${shipments ? `<p class="tiny">Ponude iz snimka · ${esc(shipments.observedAt)}</p>` : ''}</div>` : ''}
    </div></section>
    <section class="card"><div class="card-head"><h2>Timovi i flote</h2></div><div class="card-body">
@@ -157,6 +205,20 @@ export function planningPanel({snapshots, rerender, shopCatalog = () => null, sh
 
  document.addEventListener('submit', event => {
   const form = event.target;
+  if (form.id === 'gear-automation') {
+   event.preventDefault();
+   if (!gearAutomation() || !saveGearAutomation) return;
+   const data = new FormData(form);
+   const button = form.querySelector('button[type="submit"]');
+   button.disabled = true;
+   saveGearAutomation({items:data.getAll('items'), currencies:data.getAll('currencies')}).then(saved => {
+    if (saved) message = 'Pravila automatske kupovine su sačuvana.';
+   }).catch(error => { message = error.message; }).finally(() => {
+    button.disabled = false;
+    rerender();
+   });
+   return;
+  }
   if (form.id !== 'gear-goal' && form.id !== 'team-plan') return;
   event.preventDefault();
   const {plan, units} = read();

@@ -105,6 +105,8 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
    {id:'CAPITALEXECUTOR', name:'Executor', kind:'ship', stars:7, categories:[{id:'role_capital'}]}];
   let stock = inventory([equipment('plate', 1)]);
   let shop = null;
+  let cartRows = [];
+  let gearStock = new Map();
   let html = '';
   const panel = planningPanel({
    snapshots:() => [
@@ -115,6 +117,7 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
    ],
    rerender:() => { html = panel.view(); },
    shopCatalog:() => shop,
+   cart:() => ({rows:cartRows, gearStock}),
    shopLabel:id => id === 'SHIPMENTSHARD' ? 'Shard Shop' : id,
    currencyLabel:id => id === 'SHARD_CURRENCY' ? 'Shard tokeni' : id,
   });
@@ -139,7 +142,7 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
   assert.match(html,/Empire/);
   assert.match(html,/Bounty Fleet/);
   assert.match(html,/Relic 0\/3/);
-  assert.match(html,/0<\/td><td>—<\/td><\/tr>/);
+  assert.match(html,/0<\/td><td class="gear-after-cart">—<\/td><td>—<\/td>\s*<\/tr>/);
   stock = inventory([]);
   assert.match(panel.view(), /Čeka se snimak ponuda/);
   const offer = {
@@ -148,7 +151,7 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
   };
   shop = {observedAt:'29. 12. 2026.', offers:[
    {...offer, reward:{type:'EQUIPMENT', definition:'plate', minQuantity:1}},
-   {...offer, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
+   {...offer, ordinal:1, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
    {...offer, shop:'Wrong item type', reward:{type:'EQUIPMENT', definition:'salvage', minQuantity:1}},
    {...offer, shop:'Purchased', purchased:true, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
    {...offer, shop:'Expired', refresh:1, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
@@ -157,7 +160,23 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
   assert.match(html,/Gotov deo.*data-gear-offer="EQUIPMENT:plate"/s);
   assert.match(html,/data-gear-offer="MATERIAL:salvage" data-gear-shop="SHIPMENTSHARD"/);
   assert.match(html,/5 kom\. · 200 Shard tokeni/);
+  assert.match(html,/data-cart-add="1"/);
   assert.doesNotMatch(html,/Wrong item type|Purchased|Expired/);
+  const {cartKey, cartSummary} = await import('../swgoh_cloud/panel/shop.mjs');
+  const salvage = {...shop.offers[1], itemId:'salvage'};
+  const plate = {...shop.offers[0], itemId:'plate'};
+  const cart = new Map([[cartKey(salvage), salvage]]);
+  ({rows:cartRows, gearStock} = cartSummary(cart, [salvage, plate]));
+  assert.match(panel.view(), /3<\/td><td class="gear-after-cart">0<\/td>/);
+  cart.set(cartKey(plate), plate);
+  ({rows:cartRows, gearStock} = cartSummary(cart, [salvage, plate]));
+  assert.match(panel.view(), /Korpa \(2\)/);
+  cart.delete(cartKey(salvage));
+  ({rows:cartRows, gearStock} = cartSummary(cart, [plate]));
+  assert.match(panel.view(), /3<\/td><td class="gear-after-cart">0<\/td>/);
+  cart.clear();
+  ({rows:cartRows, gearStock} = cartSummary(cart, [plate]));
+  assert.match(panel.view(), /3<\/td><td class="gear-after-cart">—<\/td>/);
   stock = inventory([equipment('plate', 1)]);
   assert.doesNotMatch(panel.view(),/data-gear-offer=/);
  } finally {

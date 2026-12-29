@@ -30,15 +30,23 @@ export function gearOfferKey(offer) {
  return (type === 'EQUIPMENT' || type === 'MATERIAL') && definition ? type + ':' + definition : '';
 }
 
+export function canAddToCart(offer, now = Date.now()) {
+ const refresh = Number(offer.refresh) * 1000;
+ return !offer.purchased && Number.isFinite(refresh) && refresh > now && fixedPrice(offer) !== null;
+}
+
+function gearOfferQuantity(offer) {
+ const {minQuantity, maxQuantity} = offer.reward ?? {};
+ const quantity = Number(minQuantity);
+ return Number.isSafeInteger(quantity) && quantity > 0 &&
+  (maxQuantity == null || Number(maxQuantity) === quantity) ? BigInt(quantity) : 0n;
+}
+
 export function availableGearOffers(offers, now = Date.now()) {
  const indexed = new Map();
  for (const offer of offers) {
   const key = gearOfferKey(offer);
-  const refresh = Number(offer.refresh) * 1000;
-  const quantity = Number(offer.reward?.minQuantity);
-  if (!key || !offer.shop || offer.purchased !== false || !Number.isFinite(refresh) || refresh <= now ||
-      !Number.isSafeInteger(quantity) || quantity <= 0 || !fixedPrice(offer) ||
-      (offer.reward.maxQuantity != null && Number(offer.reward.maxQuantity) !== quantity)) continue;
+  if (!key || !offer.shop || offer.purchased !== false || !canAddToCart(offer, now) || !gearOfferQuantity(offer)) continue;
   if (!indexed.has(key)) indexed.set(key, []);
   indexed.get(key).push(offer);
  }
@@ -56,13 +64,15 @@ function offerTerms(offer) {
 export function cartSummary(cart, offers, now = Date.now()) {
  const currentOffers = new Map(offers.map(offer => [cartKey(offer), offer]));
  const totals = new Map();
+ const gearStock = new Map();
  const rows = Array.from(cart, ([key, saved]) => {
   const offer = currentOffers.get(key);
-  const price = offer && fixedPrice(offer);
-  const current = Boolean(price && !offer.purchased && Number(offer.refresh) * 1000 > now &&
-   offerTerms(offer) === offerTerms(saved));
-  if (current) totals.set(offer.cost.definition, (totals.get(offer.cost.definition) ?? 0n) + price);
-  return {key, saved, offer: current ? offer : null};
+  if (!offer || !canAddToCart(offer, now) || offerTerms(offer) !== offerTerms(saved)) return {key, saved, offer:null};
+  totals.set(offer.cost.definition, (totals.get(offer.cost.definition) ?? 0n) + fixedPrice(offer));
+  const gear = gearOfferKey(offer);
+  const quantity = gearOfferQuantity(offer);
+  if (gear && quantity && offer.purchased === false) gearStock.set(gear, (gearStock.get(gear) ?? 0n) + quantity);
+  return {key, saved, offer};
  });
- return {rows, totals};
+ return {rows, totals, gearStock};
 }

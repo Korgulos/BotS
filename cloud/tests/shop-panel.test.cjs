@@ -17,6 +17,7 @@ test('cart uses current offer ordinals and groups exact totals by currency', asy
  const result = cartSummary(cart, refreshed, 1000);
  assert.deepEqual([...result.totals], [['SHARD_CURRENCY', 200n], ['GRIND', 100n]]);
  assert.deepEqual(result.rows.map(row => row.offer.ordinal), [0, 1, 2]);
+ assert.deepEqual([...result.gearStock], [['MATERIAL:gear_1', 15n]]);
 });
 
 test('missing, purchased, repriced and expired offers never contribute to cart totals', async () => {
@@ -28,8 +29,9 @@ test('missing, purchased, repriced and expired offers never contribute to cart t
   [{...offer, reward:{...offer.reward, minQuantity:10}}],
   [{...offer, refresh:'3000'}],
  ]) {
-  const {totals, rows} = cartSummary(cart, current, 1000);
+  const {totals, rows, gearStock} = cartSummary(cart, current, 1000);
   assert.equal(totals.size, 0);
+  assert.equal(gearStock.size, 0);
   assert.equal(rows[0].offer, null);
  }
  assert.equal(cartSummary(cart, [offer], 2000000).totals.size, 0);
