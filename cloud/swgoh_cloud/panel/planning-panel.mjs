@@ -1,4 +1,5 @@
 import {allocateGear, gearDemand, gearTargets, journeyCatalog, journeyProgress, loadPlan, savePlan, teamModes} from './planning.mjs';
+import {availableGearOffers, fixedPrice} from './shop.mjs?v=2';
 
 const esc = value => String(value ?? '—').replace(/[&<>"']/g, character =>
  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]);
@@ -8,7 +9,8 @@ const options = (rows, selected) => rows.map(([id, name]) =>
  `<option value="${esc(id)}" ${id === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
 const blankTeam = () => ({name:'', mode:'GAC', kind:'character', units:[]});
 
-export function planningPanel({snapshots, rerender}) {
+export function planningPanel({snapshots, rerender, shopCatalog = () => null, shopLabel = value => value,
+ currencyLabel = value => value}) {
  let draft = blankTeam();
  let message = '';
  let account = '';
@@ -43,6 +45,20 @@ export function planningPanel({snapshots, rerender}) {
   const teamChoices = units.filter(unit => unit.kind === draft.kind && !draft.units.includes(unit.id))
    .map(unit => [unit.id, unit.name]);
   const incomplete = goals.some(goal => !goal.complete);
+  const shipments = shopCatalog();
+  const shopMatches = availableGearOffers(shipments?.offers || []);
+
+  function gearSources(row) {
+   if (row.used === null || row.used >= row.required) return '—';
+   if (!shipments) return '<span class="muted">Čeka se snimak ponuda</span>';
+   const matches = shopMatches.get(row.key);
+   if (!matches?.length) return '<span class="muted">Nema ponude u snimku</span>';
+   return `${row.crafts ? '<small>Gotov deo</small>' : ''}<ul class="gear-offers">${matches.map(offer => `<li>
+    <button type="button" class="text-button" data-gear-offer="${esc(row.key)}" data-gear-shop="${esc(offer.shop)}"
+     data-gear-name="${esc(row.name)}">${esc(shopLabel(offer.shop))} ↗</button>
+    <small>${count(offer.reward.minQuantity)} kom. · ${count(fixedPrice(offer))} ${esc(currencyLabel(offer.cost.definition))}</small>
+   </li>`).join('')}</ul>`;
+  }
 
   return `<p class="note">Planovi se čuvaju u ovom pregledaču za tvoj nalog.</p>
   <p id="plan-notice" role="status" ${message ? '' : 'hidden'}>${esc(message)}</p>
@@ -65,9 +81,10 @@ export function planningPanel({snapshots, rerender}) {
     ${incomplete && catalog ? '<p class="note">Zbir obuhvata samo ciljeve sa dostupnim Gear podacima.</p>' : ''}
     ${allocation.cyclic ? '<p class="note">Neke recepte nije bilo moguće izračunati.</p>' : ''}
     ${allocation.rows.length ? `<div class="table-wrap"><table><thead><tr>
-    <th>Materijal ili oprema</th><th>Potrebno</th><th>U inventaru</th><th>Iz inventara</th><th>Za izradu</th><th>Nedostaje</th>
+    <th>Materijal ili oprema</th><th>Potrebno</th><th>U inventaru</th><th>Iz inventara</th><th>Za izradu</th><th>Nedostaje</th><th>Gde kupiti</th>
     </tr></thead><tbody>${allocation.rows.map(row => `<tr><td>${esc(row.name)}</td><td>${count(row.required)}</td>
-    <td>${count(row.available)}</td><td>${count(row.used)}</td><td>${row.crafts ? count(row.crafts) : '—'}</td><td>${count(row.shortage)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <td>${count(row.available)}</td><td>${count(row.used)}</td><td>${row.crafts ? count(row.crafts) : '—'}</td><td>${count(row.shortage)}</td><td>${gearSources(row)}</td></tr>`).join('')}</tbody></table>
+    ${shipments ? `<p class="tiny">Ponude iz snimka · ${esc(shipments.observedAt)}</p>` : ''}</div>` : ''}
    </div></section>
    <section class="card"><div class="card-head"><h2>Timovi i flote</h2></div><div class="card-body">
     <form id="team-plan">

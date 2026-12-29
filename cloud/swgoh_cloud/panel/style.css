@@ -15,3 +15,8 @@
 .plan-saved{display:grid;gap:12px;margin-top:18px}.plan-saved article,.plan-journey{padding:12px 0;border-top:1px solid var(--line)}
 .plan-saved small{display:block;color:var(--muted)}.plan-saved p,.plan-journey p{margin:6px 0}
 .plan-journey-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.shop-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.shop-actions button[aria-pressed="true"]{border-color:currentColor;color:#224eb8}
+
+.gear-offers{list-style:none;padding:0;margin:0;min-width:10rem}.gear-offers li+li{margin-top:6px}.gear-offers small{display:block}

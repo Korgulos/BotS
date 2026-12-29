@@ -103,14 +103,20 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
  try {
   const roster = [{id:'VADER', name:'Darth Vader', kind:'character', stars:7, gear:12, relic:0},
    {id:'CAPITALEXECUTOR', name:'Executor', kind:'ship', stars:7, categories:[{id:'role_capital'}]}];
+  let stock = inventory([equipment('plate', 1)]);
+  let shop = null;
   let html = '';
   const panel = planningPanel({
    snapshots:() => [
     {account_id:'test',topic:'roster',payload:{available:true,units:roster}},
-    {account_id:'test',topic:'gear',payload:{available:true,units:{VADER:{gear:12,tiers:[{gear:12,equipment:['plate']}]}},equipment:{}}},
-    {account_id:'test',topic:'inventory',payload:inventory([equipment('plate', 1)])},
+    {account_id:'test',topic:'gear',payload:{available:true,units:{VADER:{gear:12,tiers:[{gear:12,equipment:['plate']}]}},
+     equipment:{plate:{name:'Armor plate',ingredients:[material('salvage', 3)],output:1}}}},
+    {account_id:'test',topic:'inventory',payload:stock},
    ],
    rerender:() => { html = panel.view(); },
+   shopCatalog:() => shop,
+   shopLabel:id => id === 'SHIPMENTSHARD' ? 'Shard Shop' : id,
+   currencyLabel:id => id === 'SHARD_CURRENCY' ? 'Shard tokeni' : id,
   });
   const form = (id, values) => ({id,elements:Object.fromEntries(Object.entries(values).map(([key,value]) => [key,{value}]))});
   const click = (key, value, form) => listeners.get('click')({target:{closest:()=>({dataset:{[key]:value},form})}});
@@ -133,7 +139,27 @@ test('panel saves squads and fleets, plans gear for a team, and tracks a Journey
   assert.match(html,/Empire/);
   assert.match(html,/Bounty Fleet/);
   assert.match(html,/Relic 0\/3/);
-  assert.match(html,/0<\/td><\/tr>/);
+  assert.match(html,/0<\/td><td>—<\/td><\/tr>/);
+  stock = inventory([]);
+  assert.match(panel.view(), /Čeka se snimak ponuda/);
+  const offer = {
+   shop:'SHIPMENTSHARD', refresh:Math.floor(Date.now()/1000)+3600, purchased:false,
+   cost:{type:'CURRENCY', definition:'SHARD_CURRENCY', minQuantity:200, maxQuantity:200},
+  };
+  shop = {observedAt:'29. 12. 2026.', offers:[
+   {...offer, reward:{type:'EQUIPMENT', definition:'plate', minQuantity:1}},
+   {...offer, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
+   {...offer, shop:'Wrong item type', reward:{type:'EQUIPMENT', definition:'salvage', minQuantity:1}},
+   {...offer, shop:'Purchased', purchased:true, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
+   {...offer, shop:'Expired', refresh:1, reward:{type:'MATERIAL', definition:'salvage', minQuantity:5}},
+  ]};
+  html = panel.view();
+  assert.match(html,/Gotov deo.*data-gear-offer="EQUIPMENT:plate"/s);
+  assert.match(html,/data-gear-offer="MATERIAL:salvage" data-gear-shop="SHIPMENTSHARD"/);
+  assert.match(html,/5 kom\. · 200 Shard tokeni/);
+  assert.doesNotMatch(html,/Wrong item type|Purchased|Expired/);
+  stock = inventory([equipment('plate', 1)]);
+  assert.doesNotMatch(panel.view(),/data-gear-offer=/);
  } finally {
   if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
   else delete globalThis.document;
